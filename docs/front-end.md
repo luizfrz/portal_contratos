@@ -381,7 +381,7 @@ Os endereços ficam em português, porque a pessoa os lê. `/` leva para `/contr
 
 ### 8.3 Contrato
 - Número, objeto e ações do perfil. Encerrado não mostra ações.
-- Faixa de alerta de ponta a ponta se vence em até 90 dias, venceu ou foi encerrado, com o próximo passo para quem está lendo.
+- Etiqueta pequena, com ícone, se vence em até 90 dias, venceu ou foi encerrado. No encerrado, o motivo fica logo abaixo.
 - Valor atual e inicial, e o aviso de acréscimo quando passar de 25%.
 - Linha do tempo da vigência: parte decorrida, término original e trecho prorrogado.
 - Fornecedor, CNPJ, fiscal e PDF.

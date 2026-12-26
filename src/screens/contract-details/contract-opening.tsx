@@ -1,6 +1,7 @@
 import { Button, ButtonLink } from '@/components/button/button'
 import { DeadlineAlert } from '@/components/deadline-alert/deadline-alert'
 import { describeDeadline } from '@/components/describe-deadline'
+import { Icon } from '@/components/icon/icon'
 import { getDeadlineTone } from '@/domain/contract-status'
 import { formatDate } from '@/domain/dates'
 import type { Contract } from '@/domain/types'
@@ -31,9 +32,10 @@ function DeadlineNotice({ contract }: { contract: Contract }) {
   if (tone === 'distant') return null
   if (tone === 'closed') {
     return (
-      <p className="bg-preview px-gutter py-3.5">
-        <strong className="font-semibold">{deadline}.</strong> Motivo: {contract.closureReason}
-      </p>
+      <>
+        <DeadlineAlert tone={tone}>{deadline}</DeadlineAlert>
+        <p className="mt-2 px-gutter">Motivo: {contract.closureReason}</p>
+      </>
     )
   }
   return <DeadlineAlert tone={tone}>{tone === 'overdue' ? deadline : `${deadline}, em ${formatDate(contract.endDate)}`}</DeadlineAlert>
@@ -58,7 +60,14 @@ export function ContractOpening({ contract, notice, onOpenDialog }: ContractOpen
             </Button>
           )}
         </div>
-        <div role="status" className="empty:contents">{notice && <p className="bg-preview px-4 py-3.5 font-semibold">{notice}</p>}</div>
+        <div role="status" className="empty:contents">
+          {notice && (
+            <p className="flex items-center gap-2 rounded-control bg-success px-4 py-3 font-semibold text-on-success">
+              <Icon name="done" />
+              {notice}
+            </p>
+          )}
+        </div>
       </div>
       <DeadlineNotice contract={contract} />
     </>

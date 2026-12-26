@@ -1,8 +1,8 @@
 # Contrato da API
 
-O que a API precisa oferecer para substituir a simulação. Cada função de `PortalService` ([src/services/types.ts](../src/services/types.ts)) tem uma seção aqui. A troca acontece em [src/services/portal.ts](../src/services/portal.ts), sem mudar as telas.
+O que a API oferece à interface. Cada função de `PortalService` ([src/services/types.ts](../src/services/types.ts)) tem uma seção aqui. A escolha da implementação fica em [src/services/portal.ts](../src/services/portal.ts).
 
-Os endereços e códigos HTTP são uma proposta desta etapa. Os dados, as regras e os tipos de erro já são usados pelas telas.
+A API está em `portal-virgente-api` e segue este documento.
 
 ## Resumo
 
@@ -30,7 +30,7 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 
 ## Regras gerais
 
-**Sessão.** Cookie `HttpOnly`, `Secure` e `SameSite=Strict`, no mesmo endereço do portal. O navegador nunca guarda token. As chamadas que gravam precisam conferir a origem do pedido.
+**Sessão.** Cookie `HttpOnly`, `Secure` e `SameSite=Strict`, no mesmo endereço do portal. O navegador nunca guarda token. As chamadas que gravam conferem a origem do pedido e respondem `validation` quando ela não é o portal.
 
 **Permissão.** Sempre conferida no servidor. Esconder o botão na tela não protege nada.
 
@@ -48,7 +48,7 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 
 **Gravação.** O contrato, o aditivo e o histórico são gravados juntos ou não são gravados. As gravações respondem com o contrato inteiro e atualizado.
 
-**Ordem das conferências.** Sessão, perfil, existência do contrato, contrato encerrado, versão e, por último, os campos.
+**Ordem das conferências.** Sessão, perfil, existência do contrato, contrato encerrado, versão e, por último, os campos. Um dado de tipo errado, como texto no lugar de número, é recusado logo depois do perfil.
 
 ## Erros
 
@@ -74,7 +74,7 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 
 - **Envia:** `{ "email": "...", "password": "...", "role": "manager" }`, em que `role` é `manager` ou `inspector`
 - **Responde:** 200 com `User` e o cookie da sessão.
-- **Erros:** `validation`, com a mesma mensagem para e-mail desconhecido, senha errada e perfil diferente do cadastrado. O perfil da sessão vem sempre do cadastro, nunca do que foi enviado. Não use `session` aqui, que significa sessão terminada. Limite as tentativas seguidas.
+- **Erros:** `validation`, com a mesma mensagem para e-mail desconhecido, senha errada e perfil diferente do cadastrado. O perfil da sessão vem sempre do cadastro, nunca do que foi enviado. Não use `session` aqui, que significa sessão terminada. Depois de 5 senhas erradas, a mensagem pede para esperar 15 minutos.
 
 ### `getCurrentUser()`
 
@@ -205,4 +205,4 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 
 ## Como conferir
 
-O conjunto de testes em [tests/service/portal-contract.ts](../tests/service/portal-contract.ts) é escrito contra `PortalService`. Ele roda hoje com a simulação e deve passar também com a implementação HTTP.
+O conjunto de testes em [tests/service/portal-contract.ts](../tests/service/portal-contract.ts) é escrito contra `PortalService`. Ele roda com a simulação e com a API real.

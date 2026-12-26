@@ -3,7 +3,7 @@ import { ContractDetailsScreen } from '@/screens/contract-details/contract-detai
 import { parseContractId } from './parse-contract-id'
 
 const NOTICES = new Map<unknown, string>([
-  ['cadastrado', 'Contrato cadastrado.'],
+  ['cadastrado', 'Contrato criado com sucesso'],
   ['alterado', 'Alterações salvas.'],
 ])
 

@@ -2,20 +2,24 @@
 
 Portal da Prefeitura de Serra Clara (fictícia) para acompanhar o prazo e o valor dos contratos públicos. O gestor cadastra contratos e usuários, altera, registra aditivos e encerra. O fiscal acompanha os contratos sob sua responsabilidade e registra ocorrências.
 
-Esta etapa tem só a interface. Os dados são simulados e ficam no navegador.
-
-> **O login é uma simulação e não protege nada.** As contas de demonstração aceitam qualquer senha, e quem abre as ferramentas do navegador vê e muda todos os dados. Não digite informação real.
+Os dados vêm da API, que fica em outro repositório, `portal-virgente-api`. Os contratos e as pessoas de exemplo são fictícios.
 
 ## Como rodar
 
 Precisa do Node.js 22.18 ou mais novo.
 
+1. Ligue a API, seguindo o README de `portal-virgente-api`.
+2. Nesta pasta, rode:
+
 ```bash
 npm install
+cp .env.example .env
 npm run dev
 ```
 
-Abra <http://localhost:3000>, escolha o perfil em "Entrar como" e use qualquer senha. O e-mail de demonstração já vem preenchido:
+O `.env` tem só `API_URL`, o endereço da API. A senha do banco fica na API e nunca aqui.
+
+Abra <http://localhost:3000>, escolha o perfil em "Entrar como" e use a senha definida em `SEED_PASSWORD`, no `.env` da API. O e-mail de demonstração já vem preenchido:
 
 | Perfil | E-mail |
 | --- | --- |
@@ -28,27 +32,16 @@ Abra <http://localhost:3000>, escolha o perfil em "Entrar como" e use qualquer s
 | --- | --- |
 | `npm run lint` | Confere o estilo e os limites de tamanho e complexidade |
 | `npm run typecheck` | Confere os tipos |
-| `npm test` | Testa as regras de cálculo e o serviço simulado |
-| `npm run test:e2e` | Gera a versão final e testa as telas no Chromium |
+| `npm test` | Testa as regras de cálculo e a simulação |
+| `npm run test:e2e` | Gera a versão final e testa as telas no Chromium, com uma API e um banco de teste |
 
-Antes do primeiro `test:e2e`, instale o navegador com `npx playwright install chromium`.
+Antes do primeiro `test:e2e`, instale o navegador com `npx playwright install chromium`. A pasta `portal-virgente-api` precisa estar ao lado desta, com o `.env` pronto. Seus dados não são tocados.
 
-## O que é simulado
+O endereço da API fica gravado na versão final. Rode `npm run build` antes de `npm start`, principalmente depois do `test:e2e`.
 
-- **Dados.** Os 34 contratos de exemplo são criados a partir da data de hoje, para sempre haver prazos perto do fim. O que você cadastra fica no `sessionStorage`: sobrevive ao recarregar e some ao fechar a aba.
-- **Usuários.** Quem o gestor cadastra em "Realizar cadastro" entra com o e-mail cadastrado, no perfil certo e com a senha que o gestor digitou ou gerou, enquanto a aba estiver aberta.
-- **PDF.** O arquivo enviado fica só na memória e abre até a página ser recarregada. Os contratos de exemplo mostram o nome do arquivo, mas não há arquivo para abrir.
-- **Rede.** Cada resposta demora de 150 a 400 ms, para as telas de carregamento aparecerem.
+## A simulação
 
-Para ver as telas de falha, use o console do navegador com `npm run dev`:
-
-```js
-window.simulate('slow')           // respostas de 4 segundos
-window.simulate('offline')        // sem conexão
-window.simulate('conflict')       // outra pessoa alterou o contrato
-window.simulate('sessionExpired') // sessão terminada, até entrar de novo
-window.simulate(null)             // volta ao normal
-```
+`src/services/mock` imita a API na memória. As telas não a usam mais. Ela continua como referência: os mesmos testes, em `tests/service/portal-contract.ts`, rodam contra ela e contra a API real. Os dados de exemplo da API também saem dali.
 
 ## Menus
 
@@ -84,9 +77,8 @@ O gráfico do painel é HTML e CSS, sem biblioteca.
 
 ## O que falta
 
-- A API, o banco de dados, a autenticação e o armazenamento dos arquivos. O que a API precisa oferecer está em [docs/CONTRATO-DA-API.md](docs/CONTRATO-DA-API.md), e o prompt para construí-la, em [docs/back-end.md](docs/back-end.md).
-- A permissão conferida no servidor. Hoje a interface e a simulação escondem o que o perfil não pode fazer, e isso não é segurança.
-- Senha de verdade, guardada com hash, e a forma de trocar e recuperar a senha de cada usuário.
+- Publicação do portal, da API e do banco.
+- Trocar e recuperar a senha de cada usuário.
 - CNPJ com letras no cadastro. O campo aceita só números, mas a regra em `src/domain/cnpj.ts` já valida o formato novo.
 
 O calendário dos campos de data segue o idioma do navegador. Em um navegador em inglês, a data aparece como `mm/dd/yyyy` nesses campos.

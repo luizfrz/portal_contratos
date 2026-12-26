@@ -8,7 +8,7 @@ const COLUMNS = [
   { label: 'Fiscal', className: 'w-41.5 text-start' },
   { label: 'Valor atual', className: 'w-44 text-end' },
   { label: 'Término', className: 'w-29 text-start' },
-  { label: 'Prazo', className: 'w-50 text-start' },
+  { label: 'Prazo', className: 'w-53 text-start' },
 ]
 
 export function ContractTable({ contracts }: { contracts: ContractSummary[] }) {

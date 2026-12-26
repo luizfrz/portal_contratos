@@ -31,6 +31,8 @@
   --color-on-due-90: #0a1a4d;
   --color-overdue: #a3231a;
   --color-on-overdue: #ffffff;
+  --color-success: #17663a;
+  --color-on-success: #ffffff;
 
   --font-sans: var(--font-archivo), sans-serif;
   --text-headline: 2.25rem;

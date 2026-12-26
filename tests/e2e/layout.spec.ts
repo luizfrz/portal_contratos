@@ -15,9 +15,9 @@ for (const width of [360, 900, 1920]) {
     await expectNoSideScroll(page)
     await enterAs(page, 'gestor')
     await expectNoSideScroll(page)
-    for (const address of ['/painel', '/empresas', '/usuarios', '/contratos']) {
+    for (const address of ['/painel', '/empresas', '/usuarios', '/contratos', '/senha']) {
       await page.goto(address)
-      await expect(page.getByRole('list').last()).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expect(page.getByText('Carregando')).toBeHidden()
       await expectNoSideScroll(page)
     }

@@ -24,10 +24,10 @@ export function createContractReader({ store, network, now, documentUrls }: Mock
       const { database, user } = await readAsUser()
       return requireContract(database, user, id)
     },
-    async getDocumentUrl(id) {
+    async getDocumentUrl(id, isSigned = false) {
       const { database, user } = await readAsUser()
       requireContract(database, user, id)
-      return documentUrls.get(id) ?? null
+      return (!isSigned && documentUrls.get(id)) || null
     },
   }
 }

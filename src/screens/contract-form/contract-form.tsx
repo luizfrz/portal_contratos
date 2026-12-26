@@ -102,7 +102,7 @@ export function ContractForm({ saved, isAmended, currentDocumentName, inspectors
         onChange={change}
         onChangeSource={changeSupplierSource}
       />
-      <TermAndValueFields data={data} isLocked={isAmended} firstDate={today} errors={fieldErrors} onChange={change} />
+      <TermAndValueFields data={data} isLocked={isAmended} firstEndDate={today} errors={fieldErrors} onChange={change} />
       <div className="col-span-full">
         <Field label="Contrato em PDF" error={fieldErrors.document}>
           {(control) => <PdfInput control={control} file={document} currentName={currentDocumentName} onChange={changeDocument} />}

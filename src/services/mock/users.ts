@@ -1,7 +1,9 @@
 import type { User, UserChanges } from '@/domain/types'
-import { findUserChangesErrors, findUserErrors, type FieldErrors } from '../../domain/schemas.ts'
+import { findProvisionalPasswordErrors, findUserChangesErrors, findUserErrors, type FieldErrors } from '../../domain/schemas.ts'
 import type { UserService } from '../types.ts'
-import { createInspectorInUseError, createOwnAccountError, createOwnRoleError, createUserNotFoundError, EMAIL_TAKEN, rejectInvalidFields } from '../guards.ts'
+import {
+  createInspectorInUseError, createOwnAccountError, createOwnPasswordError, createOwnRoleError, createUserNotFoundError, EMAIL_TAKEN, rejectInvalidFields,
+} from '../guards.ts'
 import { nextId, requireRole, type MockContext } from './context.ts'
 import type { MockDatabase } from './storage.ts'
 
@@ -32,12 +34,18 @@ function changeUser(database: MockDatabase, actor: User, [account, changes]: [Us
   }
 }
 
-const addUser = (database: MockDatabase, user: User, password: string): MockDatabase => ({
+const giveProvisionalPassword = (database: MockDatabase, id: number, password: string): MockDatabase => ({
   ...database,
-  users: [...database.users, user],
-  passwords: { ...database.passwords, [user.id]: password },
-  provisionalUserIds: [...(database.provisionalUserIds ?? []), user.id],
+  passwords: { ...database.passwords, [id]: password },
+  provisionalUserIds: [...(database.provisionalUserIds ?? []), id],
 })
+
+function changePasswordOf(database: MockDatabase, actor: User, [id, password]: [number, string]): MockDatabase {
+  requireAccount(database, id)
+  if (id === actor.id) throw createOwnPasswordError()
+  rejectInvalidFields(findProvisionalPasswordErrors({ password }))
+  return giveProvisionalPassword(database, id, password)
+}
 
 const toFields = ({ name, email, role }: UserChanges): UserChanges => ({ name: name.trim(), email: email.trim().toLowerCase(), role })
 
@@ -57,7 +65,7 @@ export function createUserService({ store, network }: MockContext): UserService 
       const fields = toFields(input)
       rejectInvalidFields({ ...findEmailErrors(database.users, fields.email), ...findUserErrors(input) })
       const user: User = { id: nextId(database.users), ...fields }
-      store.write(addUser(database, user, input.password))
+      store.write(giveProvisionalPassword({ ...database, users: [...database.users, user] }, user.id, input.password))
       return user
     },
     async updateUser(id, input) {
@@ -67,6 +75,10 @@ export function createUserService({ store, network }: MockContext): UserService 
       rejectInvalidFields({ ...findEmailErrors(database.users, changes.email, id), ...findUserChangesErrors(input) })
       store.write(changeUser(database, manager, [account, changes]))
       return { id, ...changes }
+    },
+    async resetPassword(id, password) {
+      const { database, manager } = await readAsManager('write')
+      store.write(changePasswordOf(database, manager, [id, password]))
     },
     async deleteUser(id) {
       const { database, manager } = await readAsManager('write')

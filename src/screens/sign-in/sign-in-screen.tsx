@@ -103,6 +103,7 @@ export function SignInScreen({ destination, hasSessionEnded }: SignInScreenProps
               {isSubmitting ? 'Entrando…' : 'Entrar'}
             </Button>
           </form>
+          <p className="mt-5 text-sm text-muted">Esqueceu a senha? Peça uma nova a um gestor do portal.</p>
         </div>
       </div>
     </main>

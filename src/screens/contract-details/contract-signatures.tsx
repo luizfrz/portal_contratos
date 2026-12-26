@@ -4,6 +4,7 @@ import { SignatureItem } from '@/components/signature-item/signature-item'
 import { hasSignedDocument, isSignatureCurrent } from '@/domain/signatures'
 import type { Contract } from '@/domain/types'
 import { useCurrentUser } from '@/hooks/current-user'
+import { DocumentLink } from './document-link'
 
 export function ContractSignatures({ contract, onSign }: { contract: Contract; onSign: () => void }) {
   const { id } = useCurrentUser()
@@ -25,6 +26,11 @@ export function ContractSignatures({ contract, onSign }: { contract: Contract; o
           <SignatureItem key={signature.id} signature={signature} isCurrent={isSignatureCurrent(contract, signature)} />
         ))}
       </ul>
+      {contract.signatures.some((signature) => isSignatureCurrent(contract, signature)) && (
+        <div className="mt-4">
+          <DocumentLink contractId={contract.id} name="PDF com as assinaturas" isSigned />
+        </div>
+      )}
       <p className="mt-3 text-sm text-muted">Assinatura eletrônica interna, confirmada com a senha do portal. Não usa certificado ICP-Brasil.</p>
     </section>
   )

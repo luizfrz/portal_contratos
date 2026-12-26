@@ -29,11 +29,12 @@ test('reports the end before the start together with other errors', () => {
   assert.deepEqual(Object.keys(errors).toSorted(), ['endDate', 'number'])
 })
 
-test('refuses dates before today unless they were already saved', () => {
-  const past = { ...input, startDate: '2026-12-25' }
-  assert.deepEqual(Object.keys(findContractErrors(past, TODAY)), ['startDate'])
-  assert.deepEqual(findContractErrors(past, TODAY, past), {})
-  assert.deepEqual(findContractErrors({ ...input, startDate: TODAY }, TODAY), {})
+test('accepts a contract that already started, but not one that ended, unless it was already saved', () => {
+  assert.deepEqual(findContractErrors({ ...input, startDate: '2019-03-01' }, TODAY), {})
+  assert.deepEqual(findContractErrors({ ...input, startDate: '2019-03-01', endDate: TODAY }, TODAY), {})
+  const ended = { ...input, startDate: '2019-03-01', endDate: '2026-12-25' }
+  assert.deepEqual(Object.keys(findContractErrors(ended, TODAY)), ['endDate'])
+  assert.deepEqual(findContractErrors(ended, TODAY, ended), {})
   assert.ok(findContractErrors({ ...input, startDate: '0026-01-04' }, TODAY).startDate)
 })
 

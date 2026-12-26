@@ -84,11 +84,13 @@ test('opens an expiry range from the dashboard, switches it in the menu and undo
   await expect(page.getByText(/^2 contratos, somando/)).toBeVisible()
 })
 
-test('refuses a retroactive start and accepts only a decimal percentage', async ({ page }) => {
+test('accepts a start in the past, refuses an end in the past and accepts only a decimal percentage', async ({ page }) => {
   await chooseInMenu(page, 'Cadastrar contrato')
-  await page.getByLabel('Início').fill(inDays(-1))
+  await page.getByLabel('Início').fill(inDays(-400))
+  await page.getByLabel('Término').fill(inDays(-1))
   await page.getByRole('button', { name: 'Cadastrar contrato' }).click()
-  await expect(page.getByLabel('Início')).toHaveAccessibleDescription('Escolha uma data a partir de hoje.')
+  await expect(page.getByLabel('Término')).toHaveAccessibleDescription('Escolha uma data a partir de hoje.')
+  await expect(page.getByLabel('Início')).not.toHaveAttribute('aria-invalid', 'true')
   await page.getByRole('link', { name: 'Voltar para contratos' }).click()
   await openContract(page, MEAL_CONTRACT)
   await page.getByRole('button', { name: 'Registrar aditivo' }).click()
@@ -139,6 +141,23 @@ test('registers an inspector who can sign in and receive contracts', async ({ pa
   await page.getByLabel('Sua nova senha').fill('uma frase que é minha')
   await page.getByRole('button', { name: 'Salvar senha' }).click()
   await expect(page.getByText('Nenhum contrato por enquanto')).toBeVisible()
+})
+
+test('gives a new provisional password to who forgot it', async ({ page }) => {
+  await page.goto('/usuarios')
+  const people = page.getByRole('main').getByRole('listitem')
+  await expect(people.filter({ hasText: 'gestor@serraclara.test' }).getByRole('button', { name: /^Criar nova senha/ })).toHaveCount(0)
+  await people.filter({ hasText: 'fiscal@serraclara.test' }).getByRole('button', { name: /^Criar nova senha/ }).click()
+  await page.getByRole('dialog', { name: 'Criar nova senha' }).getByRole('button', { name: 'Criar nova senha' }).click()
+  const created = page.getByRole('dialog', { name: 'Nova senha criada' })
+  const password = await created.getByRole('strong').innerText()
+  await created.getByRole('button', { name: 'Já anotei' }).click()
+  await chooseInMenu(page, 'Sair')
+  await page.getByText('Fiscal', { exact: true }).click()
+  await page.getByLabel('E-mail').fill('fiscal@serraclara.test')
+  await page.getByLabel('Senha', { exact: true }).fill(password)
+  await page.getByRole('button', { name: 'Entrar' }).click()
+  await expect(page.getByRole('heading', { name: 'Crie a sua senha' })).toBeVisible()
 })
 
 test('keeps the chosen theme after a reload', async ({ page }) => {

@@ -31,6 +31,7 @@ A API está em `portal-virgente-api` e segue este documento.
 | `listUsers` | `GET /api/users` | Gestor |
 | `createUser` | `POST /api/users` | Gestor |
 | `updateUser` | `PUT /api/users/{id}` | Gestor |
+| `resetPassword` | `PUT /api/users/{id}/password` | Gestor |
 | `deleteUser` | `DELETE /api/users/{id}` | Gestor |
 
 O gestor vê todos os contratos. O fiscal vê só os contratos em que é o responsável, inclusive nos totais do painel e da lista.
@@ -122,11 +123,12 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 - **Responde:** 200 com `Contract`. Aditivos, ocorrências e histórico vêm do mais novo para o mais antigo.
 - **Erros:** `notFound`.
 
-### `getDocumentUrl(id)`
+### `getDocumentUrl(id, isSigned)`
 
 - **Responde:** 200 com o PDF, `Content-Type: application/pdf`, `Content-Disposition: inline` e `X-Content-Type-Options: nosniff`.
 - **Erros:** `notFound`.
 - **No portal:** a função devolve este endereço para o link abrir. Ela devolve `null` quando não há arquivo.
+- **Com `isSigned`:** o endereço é `/api/contracts/{id}/signed-document`. A API responde com uma cópia do PDF e uma folha com as assinaturas do arquivo atual. O original continua inteiro no começo da cópia. Um PDF que não aceita páginas novas recebe só a folha. Sem assinatura do arquivo atual, responde `validation`.
 
 ## Gravação de contratos
 
@@ -143,7 +145,7 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 | `supplierCnpj` | CNPJ válido |
 | `supplierName` | De 2 a 200 caracteres. Se o CNPJ já existe, vale o nome já cadastrado. Se não, o fornecedor é criado |
 | `valueInCents` | Maior que zero |
-| `startDate`, `endDate` | Datas reais, a partir de hoje em Brasília, com o término depois do início |
+| `startDate`, `endDate` | Datas reais, com o término depois do início e a partir de hoje, em Brasília. O início pode estar no passado, desde 1900 |
 | `inspectorId` | Um fiscal que existe |
 | `document` | Obrigatório, até 4 MB. O conteúdo começa com `%PDF-`; não confie no nome nem no tipo informado |
 
@@ -152,7 +154,7 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 - **Envia:** `multipart/form-data` com `version`, `data` (JSON de `ContractInput`) e `document`, só se o arquivo for trocado.
 - **Responde:** 200 com `Contract`.
 - **Erros:** `validation`, `notFound` e `conflict`.
-- **Regras:** as mesmas do cadastro, mas uma data já gravada pode continuar no passado. Só uma data mudada precisa ser a partir de hoje. Depois do primeiro aditivo, `valueInCents`, `startDate` e `endDate` não mudam mais por aqui. Antes dele, mudar o valor ou o término também muda `initialValueInCents` ou `initialEndDate`.
+- **Regras:** as mesmas do cadastro, mas um término já gravado pode continuar no passado. Só um término mudado precisa ser a partir de hoje. Depois do primeiro aditivo, `valueInCents`, `startDate` e `endDate` não mudam mais por aqui. Antes dele, mudar o valor ou o término também muda `initialValueInCents` ou `initialEndDate`.
 
 ### `addAmendment(id, input)`
 
@@ -256,6 +258,12 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 - **Responde:** 200 com `User`.
 - **Erros:** `validation` e `notFound`.
 - **Regras:** ninguém muda o próprio perfil, e o fiscal de contrato em aberto não vira gestor.
+
+### `resetPassword(id, password)`
+
+- **Envia:** `{ "password": "..." }`, com 8 a 128 caracteres. Ela é provisória, como a do cadastro.
+- **Responde:** 204. A pessoa sai do portal em todos os aparelhos, e o bloqueio por tentativas dela termina.
+- **Erros:** `validation` e `notFound`. O gestor não usa isto na própria conta, porque `changePassword` pede a senha atual.
 
 ### `deleteUser(id)`
 

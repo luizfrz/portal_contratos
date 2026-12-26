@@ -6,12 +6,12 @@ import type { ContractInput } from '@/domain/types'
 type TermAndValueFieldsProps = {
   data: Pick<ContractInput, 'valueInCents' | 'startDate' | 'endDate'>
   isLocked: boolean
-  firstDate: string
+  firstEndDate: string
   errors: FieldErrors
   onChange: (edits: Partial<ContractInput>) => void
 }
 
-export function TermAndValueFields({ data, isLocked, firstDate, errors, onChange }: TermAndValueFieldsProps) {
+export function TermAndValueFields({ data, isLocked, firstEndDate, errors, onChange }: TermAndValueFieldsProps) {
   const lock = { disabled: isLocked, hint: isLocked ? 'Muda somente por aditivo.' : undefined }
   return (
     <>
@@ -20,10 +20,10 @@ export function TermAndValueFields({ data, isLocked, firstDate, errors, onChange
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Início" error={errors.startDate} {...lock}>
-          {(control) => <input {...control} type="date" min={firstDate} value={data.startDate} onChange={(event) => onChange({ startDate: event.target.value })} />}
+          {(control) => <input {...control} type="date" value={data.startDate} onChange={(event) => onChange({ startDate: event.target.value })} />}
         </Field>
         <Field label="Término" error={errors.endDate} {...lock}>
-          {(control) => <input {...control} type="date" min={firstDate} value={data.endDate} onChange={(event) => onChange({ endDate: event.target.value })} />}
+          {(control) => <input {...control} type="date" min={firstEndDate} value={data.endDate} onChange={(event) => onChange({ endDate: event.target.value })} />}
         </Field>
       </div>
     </>

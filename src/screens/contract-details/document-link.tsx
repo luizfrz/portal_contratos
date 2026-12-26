@@ -2,12 +2,13 @@ import { useCallback } from 'react'
 import { useAsyncData } from '@/hooks/use-async-data'
 import { portal } from '@/services/portal'
 
-type DocumentProps = { contractId: number; name: string }
+type DocumentProps = { contractId: number; name: string; isSigned?: boolean }
 
-const useDocumentUrl = (contractId: number) => useAsyncData(useCallback(() => portal.getDocumentUrl(contractId), [contractId]))
+const useDocumentUrl = (contractId: number, isSigned?: boolean) =>
+  useAsyncData(useCallback(() => portal.getDocumentUrl(contractId, isSigned), [contractId, isSigned]))
 
-export function DocumentLink({ contractId, name }: DocumentProps) {
-  const { data: url, isLoading } = useDocumentUrl(contractId)
+export function DocumentLink({ contractId, name, isSigned }: DocumentProps) {
+  const { data: url, isLoading } = useDocumentUrl(contractId, isSigned)
   if (url) {
     return (
       <a className="relative font-semibold wrap-anywhere text-action underline after:absolute after:inset-x-0 after:-inset-y-2.5" href={url} target="_blank" rel="noreferrer">

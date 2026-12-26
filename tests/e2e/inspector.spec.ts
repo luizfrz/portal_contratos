@@ -6,7 +6,7 @@ test('does not see manager actions, not even by typing the address', async ({ pa
   await expect(page.getByRole('heading', { name: 'Contratos sob sua responsabilidade' })).toBeVisible()
   await expect(page.getByLabel('Fiscal', { exact: true })).toBeHidden()
   await page.getByRole('button', { name: 'Menu' }).click()
-  await expect(page.getByRole('navigation', { name: 'Principal' }).getByRole('link')).toHaveText(['Painel', 'Meus contratos'])
+  await expect(page.getByRole('navigation', { name: 'Principal' }).getByRole('link')).toHaveText(['Painel', 'Meus contratos', 'Trocar senha'])
   for (const address of ['/usuarios', '/empresas', '/contratos/novo']) {
     await page.goto(address)
     await expect(page.getByText('Página não encontrada')).toBeVisible()
@@ -59,6 +59,28 @@ test('signs the PDF with the own password, only once', async ({ page }) => {
   await expect(page.getByText('Vale para o PDF atual')).toBeVisible()
   await expect(page.getByRole('img', { name: /^Assinatura escrita por/ })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Assinar PDF' })).toHaveCount(0)
+  const address = await page.getByRole('link', { name: /^PDF com as assinaturas/ }).getAttribute('href')
+  const signed = await page.request.get(address!)
+  expect(signed.headers()['content-type']).toBe('application/pdf')
+})
+
+test('changes the own password and enters with the new one', async ({ page }) => {
+  await chooseInMenu(page, 'Trocar senha')
+  await page.getByLabel('Senha atual').fill('wrong password')
+  await page.getByLabel('Sua nova senha').fill('uma frase que é minha')
+  await page.getByRole('button', { name: 'Salvar senha' }).click()
+  await expect(page.getByLabel('Senha atual')).toHaveAccessibleDescription('Senha incorreta. Confira e tente de novo.')
+  await page.getByLabel('Senha atual').fill('any password')
+  await page.getByRole('button', { name: 'Salvar senha' }).click()
+  await expect(page.getByText('Senha trocada.')).toBeVisible()
+  await expect(page.getByLabel('Senha atual')).toHaveValue('')
+  await chooseInMenu(page, 'Sair')
+  await page.getByText('Fiscal', { exact: true }).click()
+  await page.getByLabel('E-mail').fill('fiscal@serraclara.test')
+  await page.getByLabel('Senha', { exact: true }).fill('uma frase que é minha')
+  await page.getByRole('button', { name: 'Entrar' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible()
 })
 
 test('signs only with the own name when typing', async ({ page }) => {

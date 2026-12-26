@@ -2,6 +2,8 @@
 
 Portal da Prefeitura de Serra Clara (fictícia) para acompanhar o prazo e o valor dos contratos públicos. O gestor cadastra contratos, empresas e usuários, altera, registra aditivos e encerra. O fiscal acompanha os contratos sob sua responsabilidade e registra ocorrências.
 
+O portal publicado fica em <https://portal-contratos-prefeitura.vercel.app>.
+
 Os dados vêm da API, que fica em outro repositório, `portal-virgente-api`. Os contratos e as pessoas de exemplo são fictícios.
 
 ## Como rodar
@@ -64,16 +66,19 @@ Tudo fica no botão "☰ Menu", no canto do cabeçalho.
 | Contratos: lista com abas Todos, Vencidos, Até 30, 31 a 60 e 61 a 90 dias | Sim | Só os seus |
 | Cadastrar contrato | Sim | Não |
 | Empresas: cadastrar, pesquisar, editar e apagar | Sim | Não |
-| Realizar cadastro: gestor ou fiscal, com a lista de quem usa o portal, para editar e apagar | Sim | Não |
+| Realizar cadastro: gestor ou fiscal, com a lista de quem usa o portal, para editar, criar nova senha e apagar | Sim | Não |
+| Trocar senha | Sim | Sim |
 | Modo escuro ou claro e Sair | Sim | Sim |
 
 A senha definida em "Realizar cadastro" é provisória. No primeiro acesso, a pessoa cria a própria senha antes de ver qualquer dado.
+
+Quem esquece a senha pede uma nova a um gestor, no botão de chave da mesma lista. Ela também é provisória. Tenha pelo menos dois gestores, porque ninguém cria uma nova senha para si mesmo sem saber a atual.
 
 Em "Cadastrar contrato", o gestor pesquisa uma empresa já cadastrada ou cadastra uma nova ali mesmo.
 
 ## Assinatura do PDF
 
-Dentro do contrato, o gestor e o fiscal responsável assinam o PDF, que abre na mesma janela. Cada um escreve a assinatura com o dedo ou o mouse, ou digita o nome que está no cadastro, e confirma com a própria senha. A assinatura aparece na página do contrato, e o arquivo PDF não é modificado. O portal guarda quem assinou, quando e o código SHA-256 do arquivo. Se o PDF for trocado, a tela avisa que a assinatura era do arquivo anterior.
+Dentro do contrato, o gestor e o fiscal responsável assinam o PDF, que abre na mesma janela. Cada um escreve a assinatura com o dedo ou o mouse, ou digita o nome que está no cadastro, e confirma com a própria senha. A assinatura aparece na página do contrato e em "PDF com as assinaturas", uma cópia com uma folha de assinaturas no fim. O arquivo original não é modificado. Se ele for protegido, a folha vem em um PDF separado. O portal guarda quem assinou, quando e o código SHA-256 do arquivo. Se o PDF for trocado, a tela avisa que a assinatura era do arquivo anterior.
 
 É uma assinatura eletrônica interna, feita no próprio portal, sem serviço externo. **Não é assinatura digital com certificado ICP-Brasil**, e o aceite dela em contratos reais depende de norma da prefeitura. Ela não protege contra quem tenha acesso total ao banco de dados.
 
@@ -101,9 +106,18 @@ O gráfico do painel é HTML e CSS, sem biblioteca.
 | `src/app` | Endereços do Next.js |
 | `tests` | Regras (`domain`), serviço (`service`) e telas (`e2e`) |
 
+## Ferramentas
+
+- Next.js, React e Tailwind CSS
+- Zod, para validar os dados
+- ESLint, `node:test` e Playwright
+- **Inteligência artificial:** o Claude Code foi usado para escrever código, testes e documentação. O portal em si não usa IA
+
 ## O que falta
 
-- Publicação do portal, da API e do banco na Vercel, com o passo a passo acima.
-- Trocar a senha depois do primeiro acesso e recuperar a senha esquecida.
+- Recuperar a senha esquecida por e-mail. Hoje, um gestor cria uma provisória.
+- Importar o PDF do contrato e extrair os dados.
+
+A lista completa está na [documentação em PDF](docs/documentacao.pdf).
 
 O calendário dos campos de data segue o idioma do navegador. Em um navegador em inglês, a data aparece como `mm/dd/yyyy` nesses campos.

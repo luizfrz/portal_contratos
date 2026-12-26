@@ -9,8 +9,23 @@ import { useAsyncData } from '@/hooks/use-async-data'
 import { portal } from '@/services/portal'
 import { DeleteDialog } from '../delete-dialog'
 import { EditUserDialog } from './edit-user-dialog'
+import { ResetPasswordDialog } from './reset-password-dialog'
 
-type OpenDialog = { action: 'edit' | 'delete'; user: User }
+type OpenDialog = { action: 'edit' | 'resetPassword' | 'delete'; user: User }
+
+type UserDialogProps = OpenDialog & { isOwnAccount: boolean; onClose: () => void; onDone: (notice: string) => void }
+
+function UserDialog({ action, user, isOwnAccount, onClose, onDone }: UserDialogProps) {
+  if (action === 'resetPassword') return <ResetPasswordDialog user={user} onClose={onClose} />
+  if (action === 'edit') {
+    return <EditUserDialog user={user} isOwnAccount={isOwnAccount} onClose={onClose} onSaved={({ name }) => onDone(`Cadastro alterado: ${name}`)} />
+  }
+  return (
+    <DeleteDialog title="Apagar cadastro" send={() => portal.deleteUser(user.id)} onClose={onClose} onDeleted={() => onDone(`Cadastro apagado: ${user.name}`)}>
+      {user.name} perde o acesso ao portal na hora. O nome continua no histórico dos contratos em que trabalhou.
+    </DeleteDialog>
+  )
+}
 
 export function UserList({ onChanged }: { onChanged: (notice: string) => void }) {
   const { id: ownId } = useCurrentUser()
@@ -38,28 +53,12 @@ export function UserList({ onChanged }: { onChanged: (notice: string) => void })
             name={user.name}
             detail={`${ROLE_LABELS[user.role]}, ${user.email}`}
             onEdit={() => setDialog({ action: 'edit', user })}
+            onResetPassword={user.id === ownId ? undefined : () => setDialog({ action: 'resetPassword', user })}
             onDelete={user.id === ownId ? undefined : () => setDialog({ action: 'delete', user })}
           />
         ))}
       </ul>
-      {dialog?.action === 'edit' && (
-        <EditUserDialog
-          user={dialog.user}
-          isOwnAccount={dialog.user.id === ownId}
-          onClose={close}
-          onSaved={({ name }) => finish(`Cadastro alterado: ${name}`)}
-        />
-      )}
-      {dialog?.action === 'delete' && (
-        <DeleteDialog
-          title="Apagar cadastro"
-          send={() => portal.deleteUser(dialog.user.id)}
-          onClose={close}
-          onDeleted={() => finish(`Cadastro apagado: ${dialog.user.name}`)}
-        >
-          {dialog.user.name} perde o acesso ao portal na hora. O nome continua no histórico dos contratos em que trabalhou.
-        </DeleteDialog>
-      )}
+      {dialog && <UserDialog {...dialog} isOwnAccount={dialog.user.id === ownId} onClose={close} onDone={finish} />}
     </>
   )
 }

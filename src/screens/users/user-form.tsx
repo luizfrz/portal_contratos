@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/button/button'
 import { Field } from '@/components/field/field'
+import { PasswordInput } from '@/components/password-input/password-input'
 import { SegmentedControl } from '@/components/segmented-control/segmented-control'
 import { SubmitFailure } from '@/components/submit-failure/submit-failure'
 import { generatePassword } from '@/domain/password'
@@ -59,7 +60,14 @@ export function UserForm({ shouldFocus, onSaved }: UserFormProps) {
         {(control) => (
           <div className="flex gap-3">
             <div className="min-w-0 flex-1">
-              <input {...control} autoComplete="off" autoCapitalize="none" spellCheck={false} value={draft.password} onChange={(event) => change({ password: event.target.value })} />
+              <PasswordInput
+                {...control}
+                key={generated}
+                startsVisible={generated !== ''}
+                autoComplete="new-password"
+                value={draft.password}
+                onChange={(event) => change({ password: event.target.value })}
+              />
             </div>
             <Button onClick={fillGeneratedPassword}>Gerar senha</Button>
           </div>

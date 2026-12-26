@@ -18,7 +18,7 @@ test('cannot sign in under the wrong profile', async ({ page }) => {
   await chooseInMenu(page, 'Sair')
   await page.getByText('Gestor', { exact: true }).click()
   await page.getByLabel('E-mail').fill('fiscal@serraclara.test')
-  await page.getByLabel('Senha').fill('any password')
+  await page.getByLabel('Senha', { exact: true }).fill('any password')
   await page.getByRole('button', { name: 'Entrar' }).click()
   await expect(page.getByText('E-mail, senha ou perfil incorretos.')).toBeVisible()
 })

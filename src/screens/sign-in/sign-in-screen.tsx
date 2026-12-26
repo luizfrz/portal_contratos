@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { Button } from '@/components/button/button'
 import { Field } from '@/components/field/field'
+import { Logo } from '@/components/logo/logo'
+import { PasswordInput } from '@/components/password-input/password-input'
 import { SegmentedControl } from '@/components/segmented-control/segmented-control'
 import { SubmitFailure } from '@/components/submit-failure/submit-failure'
 import { ThemeToggle } from '@/components/theme-toggle/theme-toggle'
@@ -57,7 +59,10 @@ export function SignInScreen({ destination, hasSessionEnded }: SignInScreenProps
           <ThemeToggle />
         </div>
         <div className="mx-auto w-full max-w-140 px-4 pt-4 pb-8 desktop:my-auto desktop:px-12 desktop:pt-8">
-          <p className="text-muted">{CITY_HALL_NAME}</p>
+          <div className="flex items-center gap-3">
+            <Logo />
+            <p className="text-muted">{CITY_HALL_NAME}</p>
+          </div>
           <h1 className="my-3 text-page-title">{PORTAL_NAME}</h1>
           {hasSessionEnded && (
             <p className="mb-4 bg-preview px-4 py-3.5" role="status">
@@ -81,7 +86,7 @@ export function SignInScreen({ destination, hasSessionEnded }: SignInScreenProps
             </Field>
             <Field label="Senha" error={fieldErrors.password}>
               {(control) => (
-                <input {...control} type="password" name="password" autoComplete="current-password" value={credentials.password} onChange={(event) => change('password', event.target.value)} />
+                <PasswordInput {...control} name="password" autoComplete="current-password" value={credentials.password} onChange={(event) => change('password', event.target.value)} />
               )}
             </Field>
             <SubmitFailure error={error} />

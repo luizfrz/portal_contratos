@@ -3,8 +3,9 @@ import { dateInBrasilia } from '../../domain/dates.ts'
 import { findAmendmentErrors, findClosureErrors, findContractErrors, findOccurrenceErrors } from '../../domain/schemas.ts'
 import type { ContractWriter } from '../types.ts'
 import { nextId, requireContract, requireRole, type MockContext } from './context.ts'
-import { amendContract, buildContract, registerOccurrence, reviseContract, terminateContract, toContractFields, type Authorship, type ContractParties } from './contract-changes.ts'
-import { findDocumentErrors, findLockedFieldErrors, findNumberErrors, findParties, rejectClosedContract, rejectInvalidFields, rejectOutdatedVersion } from './contract-guards.ts'
+import { amendContract, buildContract, registerOccurrence, reviseContract, terminateContract, toContractFields, type Authorship, type ContractParties } from '../../domain/contract-changes.ts'
+import { findDocumentErrors, findLockedFieldErrors, rejectClosedContract, rejectInvalidFields, rejectOutdatedVersion } from '../guards.ts'
+import { findNumberErrors, findParties } from './contract-guards.ts'
 import type { MockDatabase } from './storage.ts'
 
 type ContractChange = { id: number; role: User['role']; version?: number }

@@ -1,4 +1,5 @@
-import { ServiceError, type SessionService } from '../types.ts'
+import { createSignInError } from '../guards.ts'
+import type { SessionService } from '../types.ts'
 import type { MockContext } from './context.ts'
 import type { MockDatabase } from './storage.ts'
 
@@ -13,7 +14,7 @@ export function createSessionService({ store, network }: MockContext): SessionSe
       await network.receive('signIn')
       const database = store.read()
       const user = database.users.find((candidate) => candidate.email === email.trim().toLowerCase() && candidate.role === role)
-      if (!user || !isPasswordRight(database, user.id, password)) throw new ServiceError('validation', 'E-mail, senha ou perfil incorretos. Confira e tente de novo.')
+      if (!user || !isPasswordRight(database, user.id, password)) throw createSignInError()
       store.write({ ...database, currentUserId: user.id })
       return user
     },

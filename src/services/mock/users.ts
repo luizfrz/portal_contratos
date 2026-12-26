@@ -1,12 +1,12 @@
 import type { User } from '@/domain/types'
 import { findUserErrors, type FieldErrors } from '../../domain/schemas.ts'
 import type { UserService } from '../types.ts'
+import { EMAIL_TAKEN, rejectInvalidFields } from '../guards.ts'
 import { nextId, requireRole, type MockContext } from './context.ts'
-import { rejectInvalidFields } from './contract-guards.ts'
 
 function findEmailErrors(users: User[], email: string): FieldErrors {
   const isTaken = users.some((user) => user.email === email)
-  return isTaken ? { email: 'Já existe um usuário com este e-mail.' } : {}
+  return isTaken ? EMAIL_TAKEN : {}
 }
 
 export function createUserService({ store, network }: MockContext): UserService {

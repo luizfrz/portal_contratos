@@ -1,5 +1,6 @@
 import { matchesQuery } from '../../domain/search.ts'
-import { ServiceError, type DirectoryService } from '../types.ts'
+import { createSupplierNotFoundError } from '../guards.ts'
+import type { DirectoryService } from '../types.ts'
 import { requireUser, type MockContext } from './context.ts'
 
 const MAX_SUGGESTIONS = 20
@@ -21,7 +22,7 @@ export function createDirectoryService({ store, network }: MockContext): Directo
     },
     async getSupplier(id) {
       const supplier = (await readAsUser()).suppliers.find((candidate) => candidate.id === id)
-      if (!supplier) throw new ServiceError('notFound', 'Fornecedor não encontrado.')
+      if (!supplier) throw createSupplierNotFoundError()
       return supplier
     },
     async listInspectors() {

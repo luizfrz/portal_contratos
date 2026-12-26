@@ -1,6 +1,6 @@
 import type { Contract, User } from '@/domain/types'
-import { ServiceError } from '../types.ts'
-import { createSessionError, type Network } from './simulation.ts'
+import { createContractNotFoundError, createRoleError, createSessionError } from '../guards.ts'
+import type { Network } from './simulation.ts'
 import type { DatabaseStore, MockDatabase } from './storage.ts'
 
 export type MockContext = {
@@ -18,7 +18,7 @@ export function requireUser(database: MockDatabase): User {
 
 export function requireRole(database: MockDatabase, role: User['role']): User {
   const user = requireUser(database)
-  if (user.role !== role) throw new ServiceError('notFound', 'Esta ação não está disponível para o seu perfil.')
+  if (user.role !== role) throw createRoleError()
   return user
 }
 
@@ -28,7 +28,7 @@ export function listVisibleContracts({ contracts }: MockDatabase, user: User): C
 
 export function requireContract(database: MockDatabase, user: User, id: number): Contract {
   const contract = listVisibleContracts(database, user).find((candidate) => candidate.id === id)
-  if (!contract) throw new ServiceError('notFound', 'Contrato não encontrado.')
+  if (!contract) throw createContractNotFoundError()
   return contract
 }
 

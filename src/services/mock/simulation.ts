@@ -1,4 +1,4 @@
-import { ServiceError } from '../types.ts'
+import { createConflictError, createConnectionError, createSessionError } from '../guards.ts'
 
 const MINIMUM_DELAY = 150
 const MAXIMUM_DELAY = 400
@@ -16,11 +16,6 @@ declare global {
 
 const pause = (milliseconds: number) => new Promise<void>((resolve) => setTimeout(resolve, milliseconds))
 const randomDelay = () => MINIMUM_DELAY + Math.random() * (MAXIMUM_DELAY - MINIMUM_DELAY)
-
-export const createConflictError = () => new ServiceError('conflict', 'O contrato foi alterado por outra pessoa.')
-export const createSessionError = () => new ServiceError('session', 'Sua sessão terminou. Entre novamente.')
-const createConnectionError = () =>
-  new ServiceError('connection', 'Não foi possível conectar ao portal. Verifique sua internet.')
 
 export function createBrowserNetwork(): Network {
   let situation: Situation | null = null

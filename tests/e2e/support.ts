@@ -23,7 +23,7 @@ export async function enterAs(page: Page, profile: 'gestor' | 'fiscal') {
   await page.goto('/entrar?destino=%2Fcontratos')
   await page.getByText(profile === 'gestor' ? 'Gestor' : 'Fiscal', { exact: true }).click()
   await page.getByLabel('E-mail').fill(`${profile}@serraclara.test`)
-  await page.getByLabel('Senha').fill('any password')
+  await page.getByLabel('Senha', { exact: true }).fill('any password')
   await page.getByRole('button', { name: 'Entrar' }).click()
   await expect(page.getByRole('table', { name: 'Contratos' })).toBeVisible()
 }

@@ -1,7 +1,7 @@
 import { Button, ButtonLink } from '@/components/button/button'
 import { DeadlineAlert } from '@/components/deadline-alert/deadline-alert'
 import { describeDeadline } from '@/components/describe-deadline'
-import { Icon } from '@/components/icon/icon'
+import { SuccessMessage } from '@/components/success-message/success-message'
 import { getDeadlineTone } from '@/domain/contract-status'
 import { formatDate } from '@/domain/dates'
 import type { Contract } from '@/domain/types'
@@ -60,14 +60,7 @@ export function ContractOpening({ contract, notice, onOpenDialog }: ContractOpen
             </Button>
           )}
         </div>
-        <div role="status" className="empty:contents">
-          {notice && (
-            <p className="flex items-center gap-2 rounded-control bg-success px-4 py-3 font-semibold text-on-success">
-              <Icon name="done" />
-              {notice}
-            </p>
-          )}
-        </div>
+        <SuccessMessage>{notice}</SuccessMessage>
       </div>
       <DeadlineNotice contract={contract} />
     </>

@@ -2,18 +2,13 @@ import { useState } from 'react'
 import { Button } from '@/components/button/button'
 import { Field } from '@/components/field/field'
 import { PasswordInput } from '@/components/password-input/password-input'
-import { SegmentedControl } from '@/components/segmented-control/segmented-control'
 import { SubmitFailure } from '@/components/submit-failure/submit-failure'
 import { generatePassword } from '@/domain/password'
 import { findUserErrors } from '@/domain/schemas'
-import type { Role, User, UserInput } from '@/domain/types'
+import type { User, UserInput } from '@/domain/types'
 import { useSubmit } from '@/hooks/use-submit'
 import { portal } from '@/services/portal'
-
-const ROLE_OPTIONS: { value: Role; label: string }[] = [
-  { value: 'inspector', label: 'Fiscal' },
-  { value: 'manager', label: 'Gestor' },
-]
+import { UserFields } from './user-fields'
 
 export type Registration = { user: User; password: string }
 type UserFormProps = { shouldFocus: boolean; onSaved: (registration: Registration) => void }
@@ -47,15 +42,7 @@ export function UserForm({ shouldFocus, onSaved }: UserFormProps) {
         submit(draft)
       }}
     >
-      <SegmentedControl legend="Perfil" options={ROLE_OPTIONS} value={draft.role} onChange={(role) => change({ role })} />
-      <Field label="Nome completo" error={fieldErrors.name}>
-        {(control) => (
-          <input {...control} autoFocus={shouldFocus} autoComplete="off" value={draft.name} onChange={(event) => change({ name: event.target.value })} />
-        )}
-      </Field>
-      <Field label="E-mail" hint="A pessoa entra no portal com este e-mail." error={fieldErrors.email}>
-        {(control) => <input {...control} type="email" autoComplete="off" value={draft.email} onChange={(event) => change({ email: event.target.value })} />}
-      </Field>
+      <UserFields draft={draft} errors={fieldErrors} shouldFocus={shouldFocus} onChange={change} />
       <Field label="Senha" hint="Pelo menos 8 caracteres. Digite uma ou gere uma automática." error={fieldErrors.password}>
         {(control) => (
           <div className="flex gap-3">

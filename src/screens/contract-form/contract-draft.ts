@@ -1,5 +1,10 @@
 import type { Contract, ContractInput } from '@/domain/types'
 
+export type SupplierSource = 'registered' | 'new'
+export type ContractDraft = { edits: Partial<ContractInput>; supplierSource: SupplierSource }
+
+export const EMPTY_DRAFT: ContractDraft = { edits: {}, supplierSource: 'registered' }
+
 export const EMPTY_CONTRACT: ContractInput = {
   number: '',
   subject: '',

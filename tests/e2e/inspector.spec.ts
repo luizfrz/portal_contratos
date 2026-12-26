@@ -7,7 +7,7 @@ test('does not see manager actions, not even by typing the address', async ({ pa
   await expect(page.getByLabel('Fiscal', { exact: true })).toBeHidden()
   await page.getByRole('button', { name: 'Menu' }).click()
   await expect(page.getByRole('navigation', { name: 'Principal' }).getByRole('link')).toHaveText(['Painel', 'Meus contratos'])
-  for (const address of ['/usuarios', '/contratos/novo']) {
+  for (const address of ['/usuarios', '/empresas', '/contratos/novo']) {
     await page.goto(address)
     await expect(page.getByText('Página não encontrada')).toBeVisible()
   }

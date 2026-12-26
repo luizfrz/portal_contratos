@@ -3,7 +3,7 @@ import { Field } from '@/components/field/field'
 import { findClosureErrors } from '@/domain/schemas'
 import { useSubmit } from '@/hooks/use-submit'
 import { portal } from '@/services/portal'
-import { DialogForm } from './dialog-form'
+import { DialogForm } from '../dialog-form'
 import type { ContractDialogProps } from './dialog-props'
 
 export function ClosureDialog({ contract, isReloading, onClose, onReload, onSaved }: ContractDialogProps) {

@@ -9,7 +9,7 @@ import type { Contract, ContractInput, Inspector } from '@/domain/types'
 import { useDraft } from '@/hooks/use-draft'
 import { useSubmit } from '@/hooks/use-submit'
 import { useToday } from '@/hooks/use-today'
-import { mergeEdits } from './contract-draft'
+import { EMPTY_CONTRACT, EMPTY_DRAFT, mergeEdits, type SupplierSource } from './contract-draft'
 import { SupplierFields, useKnownSupplier } from './supplier-fields'
 import { TermAndValueFields } from './term-and-value-fields'
 
@@ -34,7 +34,7 @@ async function findDocumentError(document: File | null, isRequired: boolean): Pr
 }
 
 export function ContractForm({ saved, isAmended, currentDocumentName, inspectors, onReload, ...options }: ContractFormProps) {
-  const [edits, setEdits] = useDraft<Partial<ContractInput>>({})
+  const [{ edits, supplierSource }, setDraft] = useDraft(EMPTY_DRAFT)
   const [document, setDocument] = useState<File | null>(null)
   const today = useToday()
   const draft = mergeEdits(saved, edits, isAmended)
@@ -51,8 +51,13 @@ export function ContractForm({ saved, isAmended, currentDocumentName, inspectors
   })
 
   function change(next: Partial<ContractInput>) {
-    setEdits((current) => ({ ...current, ...next }))
+    setDraft((current) => ({ ...current, edits: { ...current.edits, ...next } }))
     Object.keys(next).forEach(clearFieldError)
+  }
+  function changeSupplierSource(source: SupplierSource) {
+    const { supplierCnpj, supplierName } = source === 'new' ? EMPTY_CONTRACT : saved
+    setDraft((current) => ({ ...current, supplierSource: source }))
+    change({ supplierCnpj, supplierName })
   }
   function changeDocument(file: File | null) {
     setDocument(file)
@@ -89,7 +94,14 @@ export function ContractForm({ saved, isAmended, currentDocumentName, inspectors
           {(control) => <textarea {...control} rows={2} value={data.subject} onChange={(event) => change({ subject: event.target.value })} />}
         </Field>
       </div>
-      <SupplierFields data={data} isKnown={knownSupplier !== null} errors={fieldErrors} onChange={change} />
+      <SupplierFields
+        data={data}
+        source={supplierSource}
+        isKnown={knownSupplier !== null}
+        errors={fieldErrors}
+        onChange={change}
+        onChangeSource={changeSupplierSource}
+      />
       <TermAndValueFields data={data} isLocked={isAmended} firstDate={today} errors={fieldErrors} onChange={change} />
       <div className="col-span-full">
         <Field label="Contrato em PDF" error={fieldErrors.document}>

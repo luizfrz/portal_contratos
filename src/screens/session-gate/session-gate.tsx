@@ -6,7 +6,7 @@ import { Header } from '@/components/header/header'
 import { Loading } from '@/components/loading/loading'
 import { LoadFailure } from '@/components/status-message/load-failure'
 import { buildSignInAddress } from '@/hooks/addresses'
-import { CurrentUserContext } from '@/hooks/current-user'
+import { CurrentUserContext, ReloadCurrentUserContext } from '@/hooks/current-user'
 import { useAsyncData } from '@/hooks/use-async-data'
 import { portal } from '@/services/portal'
 import { findCurrentHref, MENUS } from './menus'
@@ -36,10 +36,12 @@ export function SessionGate({ children }: { children: ReactNode }) {
   const menu = MENUS[user.role]
   return (
     <CurrentUserContext value={user}>
-      <div className="flex min-h-dvh flex-col">
-        <Header userName={user.name} role={user.role} menu={menu} currentHref={findCurrentHref(menu, pathname)} onSignOut={signOut} />
-        <main className="flex-1">{children}</main>
-      </div>
+      <ReloadCurrentUserContext value={reload}>
+        <div className="flex min-h-dvh flex-col">
+          <Header userName={user.name} role={user.role} menu={menu} currentHref={findCurrentHref(menu, pathname)} onSignOut={signOut} />
+          <main className="flex-1">{children}</main>
+        </div>
+      </ReloadCurrentUserContext>
     </CurrentUserContext>
   )
 }

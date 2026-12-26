@@ -7,7 +7,7 @@ import type { OccurrenceInput, Severity } from '@/domain/types'
 import { useSubmit } from '@/hooks/use-submit'
 import { useToday } from '@/hooks/use-today'
 import { portal } from '@/services/portal'
-import { DialogForm } from './dialog-form'
+import { DialogForm } from '../dialog-form'
 import type { ContractDialogProps } from './dialog-props'
 
 const SEVERITIES: Severity[] = ['info', 'warning', 'critical']

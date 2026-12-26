@@ -3,6 +3,7 @@ import type { MockContext } from './context.ts'
 import { createContractReader } from './contract-reader.ts'
 import { createContractWriter } from './contract-writer.ts'
 import { createDirectoryService } from './directory.ts'
+import { createSupplierWriter } from './suppliers.ts'
 import { createSessionService } from './session.ts'
 import { createBrowserNetwork } from './simulation.ts'
 import { createDatabaseStore, type DatabaseStorage } from './storage.ts'
@@ -17,6 +18,7 @@ export function createMockPortal({ network, now, getStorage }: MockOptions): Por
     ...createContractReader(context),
     ...createContractWriter(context),
     ...createDirectoryService(context),
+    ...createSupplierWriter(context),
     ...createUserService(context),
   }
 }

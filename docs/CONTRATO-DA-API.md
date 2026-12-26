@@ -22,9 +22,14 @@ A API está em `portal-virgente-api` e segue este documento.
 | `closeContract` | `POST /api/contracts/{id}/closure` | Gestor |
 | `searchSuppliers` | `GET /api/suppliers` | Gestor e fiscal |
 | `getSupplier` | `GET /api/suppliers/{id}` | Gestor e fiscal |
+| `createSupplier` | `POST /api/suppliers` | Gestor |
+| `updateSupplier` | `PUT /api/suppliers/{id}` | Gestor |
+| `deleteSupplier` | `DELETE /api/suppliers/{id}` | Gestor |
 | `listInspectors` | `GET /api/inspectors` | Gestor e fiscal |
 | `listUsers` | `GET /api/users` | Gestor |
 | `createUser` | `POST /api/users` | Gestor |
+| `updateUser` | `PUT /api/users/{id}` | Gestor |
+| `deleteUser` | `DELETE /api/users/{id}` | Gestor |
 
 O gestor vê todos os contratos. O fiscal vê só os contratos em que é o responsável, inclusive nos totais do painel e da lista.
 
@@ -184,6 +189,26 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 - **Responde:** 200 com `Supplier`. A lista usa para mostrar o nome quando o filtro vem do endereço.
 - **Erros:** `notFound`.
 
+### `createSupplier(input)`
+
+- **Envia:** `name` (de 2 a 200 caracteres) e `cnpj`.
+- **Responde:** 201 com `Supplier`.
+- **Erros:** `validation` para nome curto e CNPJ inválido ou já cadastrado, e `notFound` para o fiscal.
+
+### `updateSupplier(id, input)`
+
+- **Envia:** os mesmos campos de `createSupplier`.
+- **Responde:** 200 com `Supplier`.
+- **Erros:** `validation` e `notFound`.
+- **Regras**
+  - O CNPJ só muda enquanto a empresa não tem contrato, porque outro CNPJ é outra empresa.
+  - O novo nome aparece em todos os contratos da empresa, inclusive na busca, e cada um ganha uma linha no histórico com o nome anterior. A versão do contrato não muda.
+
+### `deleteSupplier(id)`
+
+- **Responde:** 204.
+- **Erros:** `validation` se a empresa tem algum contrato, mesmo encerrado, e `notFound`.
+
 ### `listInspectors()`
 
 - **Responde:** 200 com todos os `Inspector`, em ordem alfabética.
@@ -202,6 +227,22 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 - **Erros:** `validation` para nome curto, e-mail inválido ou já cadastrado e senha fora do tamanho, e `notFound` para o fiscal.
 - **Senha:** o gestor digita ou gera no navegador e entrega à pessoa. Guarde só o hash e nunca registre a senha no log.
 - **A decidir:** se a pessoa precisa trocar a senha no primeiro acesso. Ainda não existe tela para isso.
+
+### `updateUser(id, input)`
+
+- **Envia:** `name`, `email` e `role`. A senha não muda por aqui.
+- **Responde:** 200 com `User`.
+- **Erros:** `validation` e `notFound`.
+- **Regras:** ninguém muda o próprio perfil, e o fiscal de contrato em aberto não vira gestor.
+
+### `deleteUser(id)`
+
+- **Responde:** 204. A pessoa sai das listas, perde a sessão na hora, e o e-mail fica livre para outro cadastro.
+- **Erros:** `validation` e `notFound`.
+- **Regras**
+  - Ninguém apaga o próprio cadastro, então sempre sobra um gestor.
+  - Quem é fiscal de contrato em aberto não pode ser apagado. Os contratos precisam passar para outro fiscal antes.
+  - O nome continua nos aditivos, nas ocorrências e no histórico. Por isso o banco marca a pessoa como apagada, sem remover a linha.
 
 ## Como conferir
 

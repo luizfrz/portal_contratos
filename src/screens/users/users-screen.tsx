@@ -2,37 +2,17 @@
 
 import { useState } from 'react'
 import { ROLE_LABELS } from '@/components/labels'
-import { Loading } from '@/components/loading/loading'
-import { LoadFailure } from '@/components/status-message/load-failure'
-import { useAsyncData } from '@/hooks/use-async-data'
 import { useListAddress } from '@/hooks/use-list-address'
-import { portal } from '@/services/portal'
 import { ManagerPage } from '../manager-page'
 import { UserForm, type Registration } from './user-form'
-
-function UserList() {
-  const { data: users, error, reload } = useAsyncData(portal.listUsers)
-  if (error) return <LoadFailure error={error} onRetry={reload} />
-  if (!users) return <Loading label="Carregando usuários…" />
-  return (
-    <ul>
-      {users.map((user) => (
-        <li key={user.id} className="border-b border-divider py-3">
-          <p className="font-semibold">{user.name}</p>
-          <p className="text-sm text-muted">
-            {ROLE_LABELS[user.role]}, {user.email}
-          </p>
-        </li>
-      ))}
-    </ul>
-  )
-}
+import { UserList } from './user-list'
 
 export function UsersScreen() {
   const [created, setCreated] = useState<Registration | null>(null)
+  const [notice, setNotice] = useState('')
   const version = created?.user.id ?? 0
   return (
-    <ManagerPage title="Realizar cadastro" backAddress={useListAddress()} backLabel="Voltar para contratos">
+    <ManagerPage title="Realizar cadastro" backAddress={useListAddress()} backLabel="Voltar para contratos" notice={notice}>
       <div role="status">
         {created && (
           <div className="mt-6 bg-preview px-4 py-3.5">
@@ -54,7 +34,7 @@ export function UsersScreen() {
         </section>
         <section>
           <h2 className="mb-4 text-xl/tight font-semibold">Quem usa o portal</h2>
-          <UserList key={version} />
+          <UserList key={version} onChanged={setNotice} />
         </section>
       </div>
     </ManagerPage>

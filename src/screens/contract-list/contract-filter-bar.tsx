@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { CONTROL_CLASS } from '@/components/control-class'
 import { Filter } from '@/components/filter/filter'
 import { STATUS_LABELS } from '@/components/labels'
 import { SupplierCombobox } from '@/components/supplier-combobox/supplier-combobox'
@@ -14,6 +15,7 @@ type ContractFilterBarProps = {
   onType: (change: ContractFilters) => void
 }
 
+const ALL_SUPPLIERS = 'Todos os fornecedores'
 const STATUS_OPTIONS = [
   { value: '', label: 'Todas as situações' },
   ...Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label })),
@@ -58,7 +60,13 @@ export function ContractFilterBar({ filters, onChange, onType }: ContractFilterB
       <details open={isExpanded} onToggle={(event) => setIsExpanded(event.currentTarget.open)}>
         <summary className="w-fit cursor-pointer py-2.5 font-semibold text-action">Mais filtros</summary>
         <div className="grid gap-2 pt-1 pb-2 desktop:auto-cols-fr desktop:grid-flow-col desktop:gap-3">
-          <SupplierCombobox selectedName={supplierName} onSelect={(supplierId) => onChange({ supplierId })} search={portal.searchSuppliers} />
+          <SupplierCombobox
+            selectedName={supplierName}
+            emptyLabel={ALL_SUPPLIERS}
+            control={{ className: `${CONTROL_CLASS} placeholder:text-ink`, placeholder: ALL_SUPPLIERS, 'aria-label': 'Fornecedor' }}
+            onSelect={(supplier) => onChange({ supplierId: supplier?.id })}
+            search={portal.searchSuppliers}
+          />
           <Filter kind="select" label="Situação" value={filters.status ?? ''} options={STATUS_OPTIONS} onChange={changeStatus} />
           {role === 'manager' && <InspectorFilter inspectorId={filters.inspectorId} onChange={onChange} />}
         </div>

@@ -13,7 +13,7 @@ for (const width of [360, 900, 1920]) {
     await expectNoSideScroll(page)
     await enterAs(page, 'gestor')
     await expectNoSideScroll(page)
-    for (const address of ['/painel', '/usuarios', '/contratos']) {
+    for (const address of ['/painel', '/empresas', '/usuarios', '/contratos']) {
       await page.goto(address)
       await expect(page.getByRole('list').last()).toBeVisible()
       await expect(page.getByText('Carregando')).toBeHidden()
@@ -31,6 +31,7 @@ for (const width of [360, 900, 1920]) {
     await expect(page.getByLabel('Número do contrato')).toBeVisible()
     await expectNoSideScroll(page)
     await page.goto('/contratos/novo')
+    await page.getByText('Cadastrar nova').click()
     await page.getByRole('button', { name: 'Cadastrar contrato' }).click()
     await expectNoSideScroll(page)
     await page.goto('/contratos/9999')

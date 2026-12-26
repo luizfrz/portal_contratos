@@ -1,6 +1,6 @@
 # Portal de contratos
 
-Portal da Prefeitura de Serra Clara (fictícia) para acompanhar o prazo e o valor dos contratos públicos. O gestor cadastra contratos e usuários, altera, registra aditivos e encerra. O fiscal acompanha os contratos sob sua responsabilidade e registra ocorrências.
+Portal da Prefeitura de Serra Clara (fictícia) para acompanhar o prazo e o valor dos contratos públicos. O gestor cadastra contratos, empresas e usuários, altera, registra aditivos e encerra. O fiscal acompanha os contratos sob sua responsabilidade e registra ocorrências.
 
 Os dados vêm da API, que fica em outro repositório, `portal-virgente-api`. Os contratos e as pessoas de exemplo são fictícios.
 
@@ -52,8 +52,13 @@ Tudo fica no botão "☰ Menu", no canto do cabeçalho.
 | Painel: resumo, gráfico do que vence em 90 dias e os prazos mais próximos | Sim | Sim |
 | Contratos: lista com abas Todos, Vencidos, Até 30, 31 a 60 e 61 a 90 dias | Sim | Só os seus |
 | Cadastrar contrato | Sim | Não |
-| Realizar cadastro: gestor ou fiscal, com a lista de quem usa o portal | Sim | Não |
+| Empresas: cadastrar, pesquisar, editar e apagar | Sim | Não |
+| Realizar cadastro: gestor ou fiscal, com a lista de quem usa o portal, para editar e apagar | Sim | Não |
 | Modo escuro ou claro e Sair | Sim | Sim |
+
+Em "Cadastrar contrato", o gestor pesquisa uma empresa já cadastrada ou cadastra uma nova ali mesmo.
+
+Contrato não se apaga, só se encerra, porque o histórico precisa continuar completo. Empresa com contrato e fiscal de contrato em aberto também não podem ser apagados.
 
 O botão "Modo escuro" ou "Modo claro" guarda a escolha em um cookie. Sem escolha, vale o tema do aparelho.
 

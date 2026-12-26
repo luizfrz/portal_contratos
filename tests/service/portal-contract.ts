@@ -15,9 +15,9 @@ const failsAs = (kind: ServiceErrorKind, field?: string) => (error: unknown) => 
   return true
 }
 
-export function describePortalService(createPortal: () => PortalService) {
+export function describePortalService(createPortal: () => PortalService | Promise<PortalService>) {
   async function enterAs(profile: 'gestor' | 'fiscal') {
-    const portal = createPortal()
+    const portal = await createPortal()
     const user = await portal.signIn(`${profile}@serraclara.test`, PASSWORD, profile === 'gestor' ? 'manager' : 'inspector')
     const { today } = await portal.getDashboard({})
     return { portal, user, today }
@@ -53,11 +53,13 @@ export function describePortalService(createPortal: () => PortalService) {
   })
 
   test('session: refuses an unknown e-mail', async () => {
-    await assert.rejects(createPortal().signIn('ninguem@serraclara.test', PASSWORD, 'manager'), failsAs('validation'))
+    const portal = await createPortal()
+    await assert.rejects(portal.signIn('ninguem@serraclara.test', PASSWORD, 'manager'), failsAs('validation'))
   })
 
   test('session: refuses an account under the wrong profile', async () => {
-    await assert.rejects(createPortal().signIn('fiscal@serraclara.test', PASSWORD, 'manager'), failsAs('validation'))
+    const portal = await createPortal()
+    await assert.rejects(portal.signIn('fiscal@serraclara.test', PASSWORD, 'manager'), failsAs('validation'))
   })
 
   test('users: a new inspector signs in and becomes available for contracts', async () => {

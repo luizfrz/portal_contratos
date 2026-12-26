@@ -43,7 +43,7 @@ O login desta etapa é uma simulação e não protege nada. Deixe isso escrito n
 | Interface | React 19 |
 | Estilo | CSS Modules e um arquivo global de variáveis. Sem Tailwind e sem biblioteca de componentes |
 | Validação | Zod 4 |
-| Letra | Archivo, por `next/font/google`, que a serve pelo próprio portal |
+| Letra | Archivo e, só no letreiro da entrada, Cinzel. As duas vêm por `next/font/google`, que as serve pelo próprio portal |
 | Testes | `node:test` para as regras e Playwright para as telas |
 
 ```bash
@@ -83,7 +83,6 @@ O Figma é a referência visual. Se tiver acesso a ele por MCP, abra cada item p
 | No Figma | No código | Código | Variantes no código |
 | --- | --- | --- | --- |
 | Marca | `Logo` | `2-11` | |
-| Azulejo | `Tile` | `2-28` | `tone`: blue, white, yellow |
 | Botão | `Button` | `2-52` | `variant`: primary, secondary, text. Estados de foco e desabilitado pelo próprio HTML |
 | Campo | `Field` | `2-83` | `error`, `hint`, `disabled` |
 | Filtro | `Filter` | `2-94` | `kind`: search, select |
@@ -361,7 +360,7 @@ Limites dos campos: número até 40 caracteres, objeto de 10 a 2.000, justificat
 Os endereços ficam em português, porque a pessoa os lê. `/` leva para `/contratos`. Sem sessão, qualquer tela leva para `/entrar`.
 
 ### 8.1 Entrada
-- Mural de azulejos de um lado e formulário do outro. No celular, o mural vira uma faixa no topo.
+- Logo e nome da prefeitura em um painel azul de um lado e formulário do outro. No celular, o painel vira uma faixa no topo.
 - O preenchimento automático do navegador funciona (`username` e `current-password`).
 - Se a sessão terminou, diz isso ao chegar aqui.
 

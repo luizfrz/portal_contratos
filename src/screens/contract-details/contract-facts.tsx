@@ -26,7 +26,7 @@ function DocumentLink({ contractId, name }: { contractId: number; name: string }
   return (
     <>
       <p className="font-semibold">{name}</p>
-      {!isLoading && <p className="mt-1 text-sm text-muted">Arquivo indisponível. A demonstração guarda o PDF enviado só até a página ser recarregada.</p>}
+      {!isLoading && <p className="mt-1 text-sm text-muted">Arquivo indisponível.</p>}
     </>
   )
 }

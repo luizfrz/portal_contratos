@@ -1,4 +1,4 @@
 import type { PortalService } from './types.ts'
-import { mockPortal } from './mock/index.ts'
+import { createHttpPortal } from './http/index.ts'
 
-export const portal: PortalService = mockPortal
+export const portal: PortalService = createHttpPortal()

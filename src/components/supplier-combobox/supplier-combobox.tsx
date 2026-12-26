@@ -12,7 +12,7 @@ export function SupplierCombobox({ selectedName, onSelect, search }: SupplierCom
   const listId = useId()
   const [isOpen, setIsOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
-  const { typedText, setTypedText, options, isUpToDate, hasNoMatch } = useSupplierOptions(search)
+  const { typedText, setTypedText, options, isUpToDate, problem } = useSupplierOptions(search)
   const isListVisible = isOpen && options.length > 0
   const optionId = (index: number) => `${listId}-${index}`
 
@@ -85,7 +85,13 @@ export function SupplierCombobox({ selectedName, onSelect, search }: SupplierCom
           </li>
         ))}
       </ul>
-      <div role="status">{isOpen && hasNoMatch && <p className="absolute inset-x-0 top-full z-2 mt-1 rounded-control border-[1.5px] border-field-border bg-surface px-3 py-2.5 text-muted">Nenhum fornecedor encontrado.</p>}</div>
+      <div role="status">
+        {isOpen && problem && (
+          <p className="absolute inset-x-0 top-full z-2 mt-1 rounded-control border-[1.5px] border-field-border bg-surface px-3 py-2.5 text-muted">
+            {problem}
+          </p>
+        )}
+      </div>
     </div>
   )
 }

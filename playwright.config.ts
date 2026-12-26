@@ -4,9 +4,12 @@ const PORT = 3210
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  fullyParallel: true,
-  workers: 4,
+  // Os testes dividem um banco, que volta ao início antes de cada um.
+  workers: 1,
   use: { baseURL: `http://localhost:${PORT}`, locale: 'pt-BR', trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: { command: `npm run start -- --port ${PORT}`, port: PORT, reuseExistingServer: true },
+  webServer: [
+    { command: 'npm --prefix ../portal-virgente-api run test:server', url: 'http://127.0.0.1:3335/health', gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 } },
+    { command: `npm run start -- --port ${PORT}`, port: PORT },
+  ],
 })

@@ -6,6 +6,7 @@ import { SubmitFailure } from '@/components/submit-failure/submit-failure'
 import { findDocumentProblem } from '@/domain/documents'
 import { findContractErrors, type FieldErrors } from '@/domain/schemas'
 import type { Contract, ContractInput, Inspector } from '@/domain/types'
+import { useDraft } from '@/hooks/use-draft'
 import { useSubmit } from '@/hooks/use-submit'
 import { useToday } from '@/hooks/use-today'
 import { mergeEdits } from './contract-draft'
@@ -33,7 +34,7 @@ async function findDocumentError(document: File | null, isRequired: boolean): Pr
 }
 
 export function ContractForm({ saved, isAmended, currentDocumentName, inspectors, onReload, ...options }: ContractFormProps) {
-  const [edits, setEdits] = useState<Partial<ContractInput>>({})
+  const [edits, setEdits] = useDraft<Partial<ContractInput>>({})
   const [document, setDocument] = useState<File | null>(null)
   const today = useToday()
   const draft = mergeEdits(saved, edits, isAmended)

@@ -39,6 +39,7 @@ test('signs the PDF with the own password, only once', async ({ page }) => {
   await openContract(page, /merenda das 23 escolas/)
   await page.getByRole('button', { name: 'Assinar PDF' }).click()
   const dialog = page.getByRole('dialog', { name: 'Assinar PDF' })
+  await expect(dialog.getByRole('link', { name: /\.pdf/ })).toHaveAttribute('href', /\/api\/contracts\/\d+\/document$/)
   const password = dialog.getByLabel('Sua senha do portal')
   await dialog.getByRole('button', { name: 'Assinar PDF' }).click()
   await expect(dialog.getByText('Escreva a sua assinatura no quadro.')).toBeVisible()

@@ -73,7 +73,7 @@ Em "Cadastrar contrato", o gestor pesquisa uma empresa já cadastrada ou cadastr
 
 ## Assinatura do PDF
 
-Dentro do contrato, o gestor e o fiscal responsável assinam o PDF. Cada um escreve a assinatura com o dedo ou o mouse, ou digita o nome que está no cadastro, e confirma com a própria senha. A assinatura aparece na página do contrato, e o arquivo PDF não é modificado. O portal guarda quem assinou, quando e o código SHA-256 do arquivo. Se o PDF for trocado, a tela avisa que a assinatura era do arquivo anterior.
+Dentro do contrato, o gestor e o fiscal responsável assinam o PDF, que abre na mesma janela. Cada um escreve a assinatura com o dedo ou o mouse, ou digita o nome que está no cadastro, e confirma com a própria senha. A assinatura aparece na página do contrato, e o arquivo PDF não é modificado. O portal guarda quem assinou, quando e o código SHA-256 do arquivo. Se o PDF for trocado, a tela avisa que a assinatura era do arquivo anterior.
 
 É uma assinatura eletrônica interna, feita no próprio portal, sem serviço externo. **Não é assinatura digital com certificado ICP-Brasil**, e o aceite dela em contratos reais depende de norma da prefeitura. Ela não protege contra quem tenha acesso total ao banco de dados.
 

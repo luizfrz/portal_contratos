@@ -11,6 +11,7 @@ import { useSubmit } from '@/hooks/use-submit'
 import { portal } from '@/services/portal'
 import { DialogForm } from '../dialog-form'
 import type { ContractDialogProps } from './dialog-props'
+import { DocumentPreview } from './document-link'
 
 const KIND_OPTIONS: { value: Mark['kind']; label: string; icon: 'sign' | 'edit' }[] = [
   { value: 'drawn', label: 'Escrever', icon: 'sign' },
@@ -39,34 +40,37 @@ export function SignatureDialog({ contract, isReloading, onClose, onReload, onSa
     clearFieldError('mark')
   }
   return (
-    <DialogForm title="Assinar PDF" submission={submission} isReloading={isReloading} onSubmit={() => submission.submit({ mark, password })} onClose={onClose} onReload={onReload}>
-      <p>
-        Você assina o arquivo <strong className="wrap-anywhere">{contract.document?.name}</strong>. Abra e confira antes, porque a assinatura não pode ser desfeita.
-      </p>
-      <SegmentedControl legend="Como quer assinar?" options={KIND_OPTIONS} value={kind} onChange={changeKind} />
-      {kind === 'drawn' ? (
-        <SignaturePad content={mark.content} error={fieldErrors.mark} onDraw={(segment) => change((content) => content + segment)} onClear={() => change(() => '')} />
-      ) : (
-        <>
-          <Field label="Seu nome" error={fieldErrors.mark}>
-            {(control) => <input {...control} autoComplete="name" value={mark.content} onChange={(event) => change(() => event.target.value)} />}
+    <DialogForm title="Assinar PDF" isWide submission={submission} isReloading={isReloading} onSubmit={() => submission.submit({ mark, password })} onClose={onClose} onReload={onReload}>
+      <div className="grid gap-6 desktop:grid-cols-[3fr_2fr]">
+        {contract.document && <DocumentPreview contractId={contract.id} name={contract.document.name} />}
+        <div className="flex min-w-0 flex-col gap-4">
+          <p>Confira o PDF antes de assinar, porque a assinatura não pode ser desfeita.</p>
+          <SegmentedControl legend="Como quer assinar?" options={KIND_OPTIONS} value={kind} onChange={changeKind} />
+          {kind === 'drawn' ? (
+            <SignaturePad content={mark.content} error={fieldErrors.mark} onDraw={(segment) => change((content) => content + segment)} onClear={() => change(() => '')} />
+          ) : (
+            <>
+              <Field label="Seu nome" error={fieldErrors.mark}>
+                {(control) => <input {...control} autoComplete="name" value={mark.content} onChange={(event) => change(() => event.target.value)} />}
+              </Field>
+              {mark.content.trim() && <SignatureMark mark={mark} authorName={name} />}
+            </>
+          )}
+          <Field label="Sua senha do portal" error={fieldErrors.password}>
+            {(control) => (
+              <PasswordInput
+                {...control}
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value)
+                  clearFieldError('password')
+                }}
+              />
+            )}
           </Field>
-          {mark.content.trim() && <SignatureMark mark={mark} authorName={name} />}
-        </>
-      )}
-      <Field label="Sua senha do portal" error={fieldErrors.password}>
-        {(control) => (
-          <PasswordInput
-            {...control}
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => {
-              setPassword(event.target.value)
-              clearFieldError('password')
-            }}
-          />
-        )}
-      </Field>
+        </div>
+      </div>
     </DialogForm>
   )
 }

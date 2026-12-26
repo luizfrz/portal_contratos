@@ -1,8 +1,7 @@
-import { useCallback, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { formatCnpj } from '@/domain/cnpj'
 import type { Contract } from '@/domain/types'
-import { useAsyncData } from '@/hooks/use-async-data'
-import { portal } from '@/services/portal'
+import { DocumentLink } from './document-link'
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -10,24 +9,6 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
       <dt className="text-sm font-semibold text-muted">{label}</dt>
       <dd>{children}</dd>
     </div>
-  )
-}
-
-function DocumentLink({ contractId, name }: { contractId: number; name: string }) {
-  const { data: url, isLoading } = useAsyncData(useCallback(() => portal.getDocumentUrl(contractId), [contractId]))
-  if (url) {
-    return (
-      <a className="relative font-semibold text-action underline after:absolute after:inset-x-0 after:-inset-y-2.5" href={url} target="_blank" rel="noreferrer">
-        {name}
-        <span className="sr-only"> (abre em outra aba)</span>
-      </a>
-    )
-  }
-  return (
-    <>
-      <p className="font-semibold">{name}</p>
-      {!isLoading && <p className="mt-1 text-sm text-muted">Arquivo indisponível.</p>}
-    </>
   )
 }
 

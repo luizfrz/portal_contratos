@@ -1,8 +1,8 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 
-type DialogProps = { title: string; onClose: () => void; children: ReactNode }
+type DialogProps = { title: string; isWide?: boolean; onClose: () => void; children: ReactNode }
 
-export function Dialog({ title, onClose, children }: DialogProps) {
+export function Dialog({ title, isWide = false, onClose, children }: DialogProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
 
@@ -17,7 +17,7 @@ export function Dialog({ title, onClose, children }: DialogProps) {
   return (
     <dialog
       ref={dialogRef}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(35rem,calc(100%-2rem))] overflow-y-auto rounded-dialog bg-surface p-6 text-ink backdrop:bg-backdrop tablet:[@media(min-height:760px)]:mt-27.5 tablet:[@media(min-height:760px)]:max-h-[calc(100dvh-142px)]"
+      className={`m-auto max-h-[calc(100dvh-2rem)] ${isWide ? 'w-[min(70rem,calc(100%-2rem))]' : 'w-[min(35rem,calc(100%-2rem))]'} overflow-y-auto rounded-dialog bg-surface p-6 text-ink backdrop:bg-backdrop tablet:[@media(min-height:760px)]:mt-27.5 tablet:[@media(min-height:760px)]:max-h-[calc(100dvh-142px)]`}
       aria-labelledby={titleId}
       onClose={(event) => {
         if (!event.currentTarget.open) onClose()

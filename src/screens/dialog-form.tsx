@@ -7,6 +7,7 @@ import type { ServiceError } from '@/services/types'
 type DialogFormProps = {
   title: string
   submitLabel?: string
+  isWide?: boolean
   children: ReactNode
   submission: { formRef: RefObject<HTMLFormElement | null>; isSubmitting: boolean; error: ServiceError | null; clearError: () => void }
   isReloading?: boolean
@@ -15,10 +16,10 @@ type DialogFormProps = {
   onReload?: () => void
 }
 
-export function DialogForm({ title, submitLabel = title, children, submission, isReloading, onSubmit, onClose, onReload }: DialogFormProps) {
+export function DialogForm({ title, submitLabel = title, isWide, children, submission, isReloading, onSubmit, onClose, onReload }: DialogFormProps) {
   const { formRef, isSubmitting, error, clearError } = submission
   return (
-    <Dialog title={title} onClose={onClose}>
+    <Dialog title={title} isWide={isWide} onClose={onClose}>
       <form
         ref={formRef}
         className="flex flex-col gap-4"

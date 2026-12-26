@@ -17,7 +17,7 @@ cp .env.example .env
 npm run dev
 ```
 
-O `.env` tem só `API_URL`, o endereço da API. A senha do banco fica na API e nunca aqui.
+No seu computador, o `.env` precisa só de `API_URL`, o endereço da API. A senha do banco fica na API e nunca aqui.
 
 Abra <http://localhost:3000>, escolha o perfil em "Entrar como" e use a senha definida em `SEED_PASSWORD`, no `.env` da API. O e-mail de demonstração já vem preenchido:
 
@@ -25,6 +25,17 @@ Abra <http://localhost:3000>, escolha o perfil em "Entrar como" e use a senha de
 | --- | --- |
 | Gestor de contratos | `gestor@serraclara.test` |
 | Fiscal de contratos | `fiscal@serraclara.test` |
+
+## Publicar na Vercel
+
+Publique a API primeiro, seguindo "Publicar na Vercel" no README de `portal-virgente-api`. Depois importe este repositório e cadastre as variáveis:
+
+| Variável | Valor |
+| --- | --- |
+| `API_URL` | O endereço de produção da API, como `https://sua-api.vercel.app` |
+| `PORTAL_SECRET` | O mesmo texto cadastrado na API. Com ele, a API sabe o IP de quem erra a senha |
+
+Se mudar uma delas, publique de novo.
 
 ## Verificações
 
@@ -56,7 +67,17 @@ Tudo fica no botão "☰ Menu", no canto do cabeçalho.
 | Realizar cadastro: gestor ou fiscal, com a lista de quem usa o portal, para editar e apagar | Sim | Não |
 | Modo escuro ou claro e Sair | Sim | Sim |
 
+A senha definida em "Realizar cadastro" é provisória. No primeiro acesso, a pessoa cria a própria senha antes de ver qualquer dado.
+
 Em "Cadastrar contrato", o gestor pesquisa uma empresa já cadastrada ou cadastra uma nova ali mesmo.
+
+## Assinatura do PDF
+
+Dentro do contrato, o gestor e o fiscal responsável assinam o PDF. Cada um escreve a assinatura com o dedo ou o mouse, ou digita o nome que está no cadastro, e confirma com a própria senha. A assinatura aparece na página do contrato, e o arquivo PDF não é modificado. O portal guarda quem assinou, quando e o código SHA-256 do arquivo. Se o PDF for trocado, a tela avisa que a assinatura era do arquivo anterior.
+
+É uma assinatura eletrônica interna, feita no próprio portal, sem serviço externo. **Não é assinatura digital com certificado ICP-Brasil**, e o aceite dela em contratos reais depende de norma da prefeitura. Ela não protege contra quem tenha acesso total ao banco de dados.
+
+## O que não se apaga
 
 Contrato não se apaga, só se encerra, porque o histórico precisa continuar completo. Empresa com contrato e fiscal de contrato em aberto também não podem ser apagados.
 
@@ -82,8 +103,8 @@ O gráfico do painel é HTML e CSS, sem biblioteca.
 
 ## O que falta
 
-- Publicação do portal, da API e do banco.
-- Trocar e recuperar a senha de cada usuário.
+- Publicação do portal, da API e do banco na Vercel, com o passo a passo acima.
+- Trocar a senha depois do primeiro acesso e recuperar a senha esquecida.
 - CNPJ com letras no cadastro. O campo aceita só números, mas a regra em `src/domain/cnpj.ts` já valida o formato novo.
 
 O calendário dos campos de data segue o idioma do navegador. Em um navegador em inglês, a data aparece como `mm/dd/yyyy` nesses campos.

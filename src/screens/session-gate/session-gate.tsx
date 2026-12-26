@@ -10,6 +10,7 @@ import { CurrentUserContext, ReloadCurrentUserContext } from '@/hooks/current-us
 import { useAsyncData } from '@/hooks/use-async-data'
 import { portal } from '@/services/portal'
 import { findCurrentHref, MENUS } from './menus'
+import { NewPasswordScreen } from './new-password-screen'
 
 export function SessionGate({ children }: { children: ReactNode }) {
   const router = useRouter()
@@ -33,6 +34,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
       </main>
     )
   }
+  if (user.mustChangePassword) return <NewPasswordScreen onSaved={reload} onSignOut={signOut} />
   const menu = MENUS[user.role]
   return (
     <CurrentUserContext value={user}>

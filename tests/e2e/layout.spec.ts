@@ -1,6 +1,8 @@
 import type { Page } from '@playwright/test'
 import { enterAs, expect, openContract, test } from './support.ts'
 
+const LONG_NAME = 'Marcos Tavares da Conceição e Albuquerque Figueiredo'
+
 const expectNoSideScroll = async (page: Page) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow, page.url()).toBeLessThanOrEqual(0)
@@ -19,7 +21,22 @@ for (const width of [360, 900, 1920]) {
       await expect(page.getByText('Carregando')).toBeHidden()
       await expectNoSideScroll(page)
     }
+    await page.goto('/usuarios')
+    await page.getByRole('main').getByRole('listitem').filter({ hasText: 'gestor@serraclara.test' }).getByRole('button', { name: /^Editar/ }).click()
+    await page.getByRole('dialog').getByLabel('Nome completo').fill(LONG_NAME)
+    await page.getByRole('button', { name: 'Salvar alterações' }).click()
+    await expect(page.getByText(`Cadastro alterado: ${LONG_NAME}`)).toBeVisible()
+    await expectNoSideScroll(page)
+    await page.goto('/contratos')
     await openContract(page, /merenda das 23 escolas/)
+    await expectNoSideScroll(page)
+    await page.getByRole('button', { name: 'Assinar PDF' }).click()
+    await expectNoSideScroll(page)
+    await page.getByRole('dialog').getByText('Digitar', { exact: true }).click()
+    await page.getByLabel('Seu nome').fill(LONG_NAME)
+    await page.getByLabel('Sua senha do portal').fill('any password')
+    await page.getByRole('dialog').getByRole('button', { name: 'Assinar PDF' }).click()
+    await expect(page.getByText('Vale para o PDF atual')).toBeVisible()
     await expectNoSideScroll(page)
     for (const type of ['Prazo', 'Valor', 'Reajuste']) {
       await page.getByRole('button', { name: 'Registrar aditivo' }).click()

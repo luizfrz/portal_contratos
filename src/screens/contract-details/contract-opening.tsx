@@ -10,7 +10,7 @@ import { useCurrentUser } from '@/hooks/current-user'
 import { useListAddress } from '@/hooks/use-list-address'
 import { useToday } from '@/hooks/use-today'
 
-export type DialogName = 'amendment' | 'occurrence' | 'closure'
+export type DialogName = 'amendment' | 'occurrence' | 'signature' | 'closure'
 type ContractOpeningProps = { contract: Contract; notice: string | null; onOpenDialog: (dialog: DialogName) => void }
 
 function ManagerActions({ id, onOpenDialog }: { id: number; onOpenDialog: ContractOpeningProps['onOpenDialog'] }) {

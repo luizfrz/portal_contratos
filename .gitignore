@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Logs
 logs
 *.log
@@ -133,19 +132,16 @@ dist
 .pnpm-store
 
 # yarn v3
-=======
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
 /node_modules
 /.pnp
->>>>>>> 87b4a8f (Inital commit project portal)
 .pnp.*
 .yarn/*
 !.yarn/patches
 !.yarn/plugins
 !.yarn/releases
-<<<<<<< HEAD
 !.yarn/sdks
 !.yarn/versions
 
@@ -164,7 +160,6 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
-=======
 !.yarn/versions
 
 # testing
@@ -199,4 +194,3 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
->>>>>>> 87b4a8f (Inital commit project portal)

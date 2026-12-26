@@ -10,6 +10,7 @@ A API está em `portal-virgente-api` e segue este documento.
 | --- | --- | --- |
 | `signIn` | `POST /api/session` | Qualquer pessoa |
 | `getCurrentUser` | `GET /api/session` | Qualquer pessoa |
+| `changePassword` | `PUT /api/session/password` | Gestor e fiscal |
 | `signOut` | `DELETE /api/session` | Qualquer pessoa |
 | `getDashboard` | `GET /api/dashboard` | Gestor e fiscal |
 | `listContracts` | `GET /api/contracts` | Gestor e fiscal |
@@ -19,6 +20,7 @@ A API está em `portal-virgente-api` e segue este documento.
 | `updateContract` | `PUT /api/contracts/{id}` | Gestor |
 | `addAmendment` | `POST /api/contracts/{id}/amendments` | Gestor |
 | `addOccurrence` | `POST /api/contracts/{id}/occurrences` | Fiscal do contrato |
+| `signDocument` | `POST /api/contracts/{id}/signatures` | Gestor e fiscal do contrato |
 | `closeContract` | `POST /api/contracts/{id}/closure` | Gestor |
 | `searchSuppliers` | `GET /api/suppliers` | Gestor e fiscal |
 | `getSupplier` | `GET /api/suppliers/{id}` | Gestor e fiscal |
@@ -78,12 +80,19 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 ### `signIn(email, password, role)`
 
 - **Envia:** `{ "email": "...", "password": "...", "role": "manager" }`, em que `role` é `manager` ou `inspector`
-- **Responde:** 200 com `User` e o cookie da sessão.
+- **Responde:** 200 com `CurrentUser` e o cookie da sessão. `mustChangePassword` diz se a senha ainda é a provisória.
 - **Erros:** `validation`, com a mesma mensagem para e-mail desconhecido, senha errada e perfil diferente do cadastrado. O perfil da sessão vem sempre do cadastro, nunca do que foi enviado. Não use `session` aqui, que significa sessão terminada. Depois de 5 senhas erradas, a mensagem pede para esperar 15 minutos.
 
 ### `getCurrentUser()`
 
-- **Responde:** 200 com `User`, ou 200 com `null` se ninguém entrou.
+- **Responde:** 200 com `CurrentUser`, ou 200 com `null` se ninguém entrou.
+
+### `changePassword(input)`
+
+- **Envia:** `currentPassword` e `password`, a nova, de 8 a 128 caracteres e diferente da atual.
+- **Responde:** 204. A sessão atual continua, e as outras da pessoa terminam.
+- **Erros:** `validation` e `session`. Cada `currentPassword` errada conta no limite de tentativas da entrada.
+- **Regra:** enquanto `mustChangePassword` for `true`, a API só aceita `getCurrentUser`, `changePassword` e `signOut`. O resto responde `validation`.
 
 ### `signOut()`
 
@@ -136,7 +145,7 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 | `valueInCents` | Maior que zero |
 | `startDate`, `endDate` | Datas reais, a partir de hoje em Brasília, com o término depois do início |
 | `inspectorId` | Um fiscal que existe |
-| `document` | Obrigatório, até 15 MB. O conteúdo começa com `%PDF-`; não confie no nome nem no tipo informado |
+| `document` | Obrigatório, até 4 MB. O conteúdo começa com `%PDF-`; não confie no nome nem no tipo informado |
 
 ### `updateContract(id, update)`
 
@@ -169,6 +178,19 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 - **Responde:** 201 com `Contract`.
 - **Erros:** `validation` e `notFound`.
 - **Regras:** a data vai do início do contrato até hoje, em Brasília.
+
+### `signDocument(id, input)`
+
+- **Envia:** `version`, `password` (a senha de quem está na sessão) e `mark`, a assinatura que aparece no contrato: `{ "kind": "typed", "content": "Lia Campos" }`, com 2 a 200 caracteres, ou `{ "kind": "drawn", "content": "M10 20L30 40" }`, com só os traços `M` e `L` de um quadro de 400 por 150 e até 20.000 caracteres.
+- **Responde:** 201 com `Contract`, com a assinatura no começo de `signatures`.
+- **Erros:** `validation`, `notFound` e `conflict`.
+- **Regras**
+  - É uma assinatura eletrônica interna. Guarda quem assinou, o perfil, o momento e o SHA-256 do PDF. Não usa certificado ICP-Brasil nem serviço externo.
+  - A assinatura digitada é igual ao nome do cadastro, sem diferenciar acento nem maiúscula.
+  - A senha é conferida antes do contrato, e cada erro conta no limite de tentativas da entrada.
+  - Cada pessoa assina o mesmo PDF uma vez. Contrato encerrado não aceita assinatura.
+  - A assinatura vale para o PDF, não para os aditivos. Se o arquivo mudar, ela continua no registro, mas `documentSha256` deixa de ser igual a `document.sha256`, e a pessoa pode assinar o novo.
+  - Como a ocorrência, não muda a versão do contrato.
 
 ### `closeContract(id, input)`
 
@@ -226,7 +248,7 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 - **Responde:** 201 com `User`, sem a senha. O e-mail é gravado sem espaços em volta e em minúsculas.
 - **Erros:** `validation` para nome curto, e-mail inválido ou já cadastrado e senha fora do tamanho, e `notFound` para o fiscal.
 - **Senha:** o gestor digita ou gera no navegador e entrega à pessoa. Guarde só o hash e nunca registre a senha no log.
-- **A decidir:** se a pessoa precisa trocar a senha no primeiro acesso. Ainda não existe tela para isso.
+- **Senha provisória:** ela só serve para a pessoa criar a própria senha, com `changePassword`.
 
 ### `updateUser(id, input)`
 

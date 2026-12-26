@@ -32,6 +32,13 @@ function changeUser(database: MockDatabase, actor: User, [account, changes]: [Us
   }
 }
 
+const addUser = (database: MockDatabase, user: User, password: string): MockDatabase => ({
+  ...database,
+  users: [...database.users, user],
+  passwords: { ...database.passwords, [user.id]: password },
+  provisionalUserIds: [...(database.provisionalUserIds ?? []), user.id],
+})
+
 const toFields = ({ name, email, role }: UserChanges): UserChanges => ({ name: name.trim(), email: email.trim().toLowerCase(), role })
 
 export function createUserService({ store, network }: MockContext): UserService {
@@ -50,7 +57,7 @@ export function createUserService({ store, network }: MockContext): UserService 
       const fields = toFields(input)
       rejectInvalidFields({ ...findEmailErrors(database.users, fields.email), ...findUserErrors(input) })
       const user: User = { id: nextId(database.users), ...fields }
-      store.write({ ...database, users: [...database.users, user], passwords: { ...database.passwords, [user.id]: input.password } })
+      store.write(addUser(database, user, input.password))
       return user
     },
     async updateUser(id, input) {

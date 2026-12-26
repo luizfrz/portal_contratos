@@ -1,5 +1,5 @@
-import type { Contract, User } from '@/domain/types'
-import { createContractNotFoundError, createRoleError, createSessionError } from '../guards.ts'
+import type { Contract, CurrentUser, User } from '@/domain/types'
+import { createContractNotFoundError, createProvisionalPasswordError, createRoleError, createSessionError } from '../guards.ts'
 import type { Network } from './simulation.ts'
 import type { DatabaseStore, MockDatabase } from './storage.ts'
 
@@ -10,9 +10,20 @@ export type MockContext = {
   documentUrls: Map<number, string>
 }
 
-export function requireUser(database: MockDatabase): User {
+export const toCurrentUser = ({ provisionalUserIds = [] }: MockDatabase, user: User): CurrentUser => ({
+  ...user,
+  mustChangePassword: provisionalUserIds.includes(user.id),
+})
+
+export function findCurrentUser(database: MockDatabase): CurrentUser | null {
   const user = database.users.find(({ id }) => id === database.currentUserId)
+  return user ? toCurrentUser(database, user) : null
+}
+
+export function requireUser(database: MockDatabase): User {
+  const user = findCurrentUser(database)
   if (!user) throw createSessionError()
+  if (user.mustChangePassword) throw createProvisionalPasswordError()
   return user
 }
 

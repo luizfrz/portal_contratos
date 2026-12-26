@@ -43,7 +43,7 @@ export function UserForm({ shouldFocus, onSaved }: UserFormProps) {
       }}
     >
       <UserFields draft={draft} errors={fieldErrors} shouldFocus={shouldFocus} onChange={change} />
-      <Field label="Senha" hint="Pelo menos 8 caracteres. Digite uma ou gere uma automática." error={fieldErrors.password}>
+      <Field label="Senha provisória" hint="Pelo menos 8 caracteres. A pessoa cria a própria senha ao entrar." error={fieldErrors.password}>
         {(control) => (
           <div className="flex gap-3">
             <div className="min-w-0 flex-1">

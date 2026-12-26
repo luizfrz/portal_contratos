@@ -32,7 +32,7 @@ export function ContractRecords({ amendments, occurrences, history }: Pick<Contr
           {history.map((entry) => (
             <li key={entry.id} className="grid py-2 tablet:grid-cols-[150px_1fr] tablet:gap-6 tablet:py-1.5">
               <span className="text-muted">{formatDateTime(entry.createdAt)}</span>
-              <span>
+              <span className="wrap-anywhere">
                 {entry.action} {entry.detail} <span className="text-sm text-muted">{entry.authorName}</span>
               </span>
             </li>

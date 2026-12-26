@@ -20,10 +20,10 @@ export function UsersScreen() {
               Cadastro concluído: {created.user.name}, {ROLE_LABELS[created.user.role].toLowerCase()}.
             </p>
             <p className="mt-1">
-              Senha para entregar à pessoa:{' '}
+              Senha provisória para entregar à pessoa:{' '}
               <strong className="wrap-anywhere whitespace-pre-wrap select-all">{created.password}</strong>
             </p>
-            <p className="mt-1 text-sm">Anote ou copie agora. Ela não será mostrada de novo.</p>
+            <p className="mt-1 text-sm">Anote ou copie agora, porque ela não será mostrada de novo. A pessoa cria a própria senha ao entrar.</p>
           </div>
         )}
       </div>

@@ -12,12 +12,15 @@ import { ContractFacts } from './contract-facts'
 import { ContractFigures } from './contract-figures'
 import { ContractOpening, type DialogName } from './contract-opening'
 import { ContractRecords } from './contract-records'
+import { ContractSignatures } from './contract-signatures'
 import type { ContractDialogProps } from './dialog-props'
 import { OccurrenceDialog } from './occurrence-dialog'
+import { SignatureDialog } from './signature-dialog'
 
 const DIALOGS: Record<DialogName, { Dialog: (props: ContractDialogProps) => ReactNode; notice: string }> = {
   amendment: { Dialog: AmendmentDialog, notice: 'Aditivo registrado.' },
   occurrence: { Dialog: OccurrenceDialog, notice: 'Ocorrência registrada.' },
+  signature: { Dialog: SignatureDialog, notice: 'PDF assinado com sucesso.' },
   closure: { Dialog: ClosureDialog, notice: 'Contrato encerrado.' },
 }
 
@@ -50,6 +53,7 @@ export function ContractDetailsScreen({ id, initialNotice }: ContractDetailsScre
         {error && <LoadFailure error={error} onRetry={reload} />}
         <ContractFigures contract={contract} />
         <ContractFacts key={contract.version} contract={contract} />
+        <ContractSignatures contract={contract} onSign={() => setOpenDialog('signature')} />
         <ContractRecords amendments={contract.amendments} occurrences={contract.occurrences} history={contract.history} />
       </div>
       {Dialog && openDialog && (

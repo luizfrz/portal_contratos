@@ -25,7 +25,7 @@ Se dois arquivos discordarem, vale esta ordem: `docs/sobre.md`, este prompt, o c
 
 Estas escolhas mudam o trabalho. Antes de escrever código, mostre as tabelas do banco e me pergunte sobre as quatro, de uma vez, com a sua recomendação.
 
-1. **Senha do usuário novo.** A tela "Usuários" cadastra nome, e-mail e perfil, sem senha, e ainda não existe tela para criá-la. Recomendo um link de ativação de uso único, com prazo de 48 horas, que o gestor copia e entrega. Ele dispensa serviço de e-mail, mas exige uma tela nova e muda a resposta de `createUser`.
+1. **Senha do usuário novo.** A tela "Realizar cadastro" cadastra nome, e-mail e perfil, sem senha, e ainda não existe tela para criá-la. Recomendo um link de ativação de uso único, com prazo de 48 horas, que o gestor copia e entrega. Ele dispensa serviço de e-mail, mas exige uma tela nova e muda a resposta de `createUser`.
 2. **Onde guardar o PDF.** Recomendo uma tabela própria no PostgreSQL: entra na mesma transação do contrato e no mesmo backup. O limite é o tamanho do banco. Se a hospedagem oferecer pouco espaço, use armazenamento de objetos.
 3. **Pastas.** O `docs/sobre.md` prevê `shared/`, `server/` e `web/`, mas a interface está na raiz. Recomendo criar só `server/`, importando as regras de `src/domain/`. Mover tudo a dois dias da entrega traz risco sem ganho para quem usa.
 4. **Hospedagem.** Preciso saber onde o portal, a API e o banco vão ficar para publicar já na etapa de login.

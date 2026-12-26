@@ -10,6 +10,7 @@ const archivo = Archivo({ subsets: ['latin'], variable: '--font-archivo' })
 export const metadata: Metadata = {
   title: { default: PORTAL_NAME, template: `%s | ${PORTAL_NAME}` },
   description: `Acompanhamento de contratos da ${CITY_HALL_NAME}, do cadastro ao encerramento.`,
+  icons: '/logo.png',
 }
 
 export default async function RootLayout({ children }: LayoutProps<'/'>) {

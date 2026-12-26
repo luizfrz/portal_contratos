@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-export type MenuItem = { label: string; href: string }
+type MenuItem = { label: string; href: string }
 type MenuProps = { label: string; items: MenuItem[]; currentHref: string | undefined }
 
 export function Menu({ label, items, currentHref }: MenuProps) {

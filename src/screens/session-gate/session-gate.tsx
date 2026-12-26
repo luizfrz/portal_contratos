@@ -39,7 +39,6 @@ export function SessionGate({ children }: { children: ReactNode }) {
       <div className="flex min-h-dvh flex-col">
         <Header userName={user.name} role={user.role} menu={menu} currentHref={findCurrentHref(menu, pathname)} onSignOut={signOut} />
         <main className="flex-1">{children}</main>
-        <footer className="border-t border-divider px-gutter py-4 text-sm text-muted">Demonstração com dados fictícios. Nada do que for digitado sai deste navegador.</footer>
       </div>
     </CurrentUserContext>
   )

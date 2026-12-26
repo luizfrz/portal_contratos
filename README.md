@@ -36,7 +36,7 @@ Antes do primeiro `test:e2e`, instale o navegador com `npx playwright install ch
 ## O que é simulado
 
 - **Dados.** Os 34 contratos de exemplo são criados a partir da data de hoje, para sempre haver prazos perto do fim. O que você cadastra fica no `sessionStorage`: sobrevive ao recarregar e some ao fechar a aba.
-- **Usuários.** Quem o gestor cadastra em "Usuários" entra com o e-mail cadastrado, no perfil certo e com qualquer senha, enquanto a aba estiver aberta.
+- **Usuários.** Quem o gestor cadastra em "Realizar cadastro" entra com o e-mail cadastrado, no perfil certo e com qualquer senha, enquanto a aba estiver aberta.
 - **PDF.** O arquivo enviado fica só na memória e abre até a página ser recarregada. Os contratos de exemplo mostram o nome do arquivo, mas não há arquivo para abrir.
 - **Rede.** Cada resposta demora de 150 a 400 ms, para as telas de carregamento aparecerem.
 
@@ -52,12 +52,15 @@ window.simulate(null)             // volta ao normal
 
 ## Menus
 
+Tudo fica no botão "☰ Menu", no canto do cabeçalho.
+
 | Menu | Gestor | Fiscal |
 | --- | --- | --- |
 | Painel: resumo, gráfico do que vence em 90 dias e os prazos mais próximos | Sim | Sim |
 | Contratos: lista com abas Todos, Vencidos, Até 30, 31 a 60 e 61 a 90 dias | Sim | Só os seus |
 | Cadastrar contrato | Sim | Não |
-| Usuários: cadastro de fiscal ou gestor | Sim | Não |
+| Realizar cadastro: gestor ou fiscal, com a lista de quem usa o portal | Sim | Não |
+| Modo escuro ou claro e Sair | Sim | Sim |
 
 O botão "Modo escuro" ou "Modo claro" guarda a escolha em um cookie. Sem escolha, vale o tema do aparelho.
 

@@ -1,0 +1,21 @@
+const PATHS = {
+  bars: 'M4 6h16M4 12h16M4 18h16',
+  dashboard: 'M5 20v-8M12 20V4M19 20v-5',
+  contracts: 'M6 3h9l4 4v14H6zM10 12h5M10 16h5',
+  add: 'M12 5v14M5 12h14',
+  person: 'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 20.5a8 8 0 0 1 16 0',
+  sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2M4.6 4.6 6 6M18 18l1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4',
+  moon: 'M20.5 14.2A8.8 8.8 0 0 1 9.8 3.5a8.8 8.8 0 1 0 10.7 10.7z',
+  exit: 'M14 4H5v16h9M10 12h11M17 8l4 4-4 4',
+  warning: 'M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19M12 7v6M12 16.8v.2',
+}
+
+export type IconName = keyof typeof PATHS
+
+export function Icon({ name }: { name: IconName }) {
+  return (
+    <svg className="size-5 shrink-0 fill-none stroke-current stroke-2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={PATHS[name]} />
+    </svg>
+  )
+}

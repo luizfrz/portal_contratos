@@ -1,4 +1,4 @@
-import { changeDatabase, enterAs, expect, inDays, openContract, PDF, test } from './support.ts'
+import { changeDatabase, chooseInMenu, enterAs, expect, inDays, openContract, PDF, test } from './support.ts'
 import { formatDate } from '../../src/domain/dates.ts'
 
 const MEAL_CONTRACT = /merenda das 23 escolas/
@@ -6,7 +6,7 @@ const MEAL_CONTRACT = /merenda das 23 escolas/
 test.beforeEach(({ page }) => enterAs(page, 'gestor'))
 
 test('registers a contract with a PDF and finds it in the list', async ({ page }) => {
-  await page.getByRole('link', { name: 'Cadastrar contrato' }).click()
+  await chooseInMenu(page, 'Cadastrar contrato')
   await page.getByLabel('Número do contrato').fill('945/2027')
   await page.getByLabel('Fiscal responsável').selectOption({ label: 'Renata Queiroz' })
   await page.getByLabel('Objeto').fill('Aquisição de ventiladores para escolas')
@@ -34,7 +34,7 @@ test('registers a contract with a PDF and finds it in the list', async ({ page }
 })
 
 test('shows every error of an empty form and focuses the first field', async ({ page }) => {
-  await page.getByRole('link', { name: 'Cadastrar contrato' }).click()
+  await chooseInMenu(page, 'Cadastrar contrato')
   await page.getByRole('button', { name: 'Cadastrar contrato' }).click()
   await expect(page.locator('[aria-invalid="true"]')).toHaveCount(9)
   await expect(page.getByLabel('Número do contrato')).toBeFocused()
@@ -58,7 +58,7 @@ test('previews a term amendment, updates the end date and removes the alert', as
 })
 
 test('opens an expiry range from the dashboard, switches it in the menu and undoes it with Back', async ({ page }) => {
-  await page.getByRole('link', { name: 'Painel' }).click()
+  await chooseInMenu(page, 'Painel')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/contratos vencem em até 30 dias/)
   await page.getByRole('link', { name: /31 a 60 dias/ }).click()
   await expect(page).toHaveURL(/contratos\?faixa=60/)
@@ -78,7 +78,7 @@ test('opens an expiry range from the dashboard, switches it in the menu and undo
 })
 
 test('refuses a retroactive start and accepts only a decimal percentage', async ({ page }) => {
-  await page.getByRole('link', { name: 'Cadastrar contrato' }).click()
+  await chooseInMenu(page, 'Cadastrar contrato')
   await page.getByLabel('Início').fill(inDays(-1))
   await page.getByRole('button', { name: 'Cadastrar contrato' }).click()
   await expect(page.getByLabel('Início')).toHaveAccessibleDescription('Escolha uma data a partir de hoje.')
@@ -92,7 +92,11 @@ test('refuses a retroactive start and accepts only a decimal percentage', async 
 })
 
 test('registers an inspector who can sign in and receive contracts', async ({ page }) => {
-  await page.getByRole('link', { name: 'Usuários' }).click()
+  await chooseInMenu(page, 'Realizar cadastro')
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toBeHidden()
+  await page.getByText('Gestor', { exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Cadastrar gestor' })).toBeVisible()
+  await page.getByText('Fiscal', { exact: true }).click()
   await page.getByRole('button', { name: 'Cadastrar fiscal' }).click()
   await expect(page.locator('[aria-invalid="true"]')).toHaveCount(2)
   await page.getByLabel('Nome completo').fill('Lia Campos')
@@ -100,9 +104,9 @@ test('registers an inspector who can sign in and receive contracts', async ({ pa
   await page.getByRole('button', { name: 'Cadastrar fiscal' }).click()
   await expect(page.getByText('Cadastro concluído: Lia Campos, fiscal de contratos.')).toBeVisible()
   await expect(page.getByRole('listitem').filter({ hasText: 'lia.campos@serraclara.test' })).toBeVisible()
-  await page.getByRole('link', { name: 'Cadastrar contrato' }).click()
+  await chooseInMenu(page, 'Cadastrar contrato')
   await expect(page.getByLabel('Fiscal responsável').getByRole('option', { name: 'Lia Campos' })).toBeAttached()
-  await page.getByRole('button', { name: 'Sair' }).click()
+  await chooseInMenu(page, 'Sair')
   await page.getByText('Fiscal', { exact: true }).click()
   await page.getByLabel('E-mail').fill('lia.campos@serraclara.test')
   await page.getByLabel('Senha').fill('any password')
@@ -111,9 +115,10 @@ test('registers an inspector who can sign in and receive contracts', async ({ pa
 })
 
 test('keeps the chosen theme after a reload', async ({ page }) => {
-  await page.getByRole('button', { name: 'Modo escuro' }).click()
+  await chooseInMenu(page, 'Modo escuro')
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(13, 18, 48)')
   await page.reload()
+  await page.getByRole('button', { name: 'Menu' }).click()
   await expect(page.getByRole('button', { name: 'Modo claro' })).toBeVisible()
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(13, 18, 48)')
 })

@@ -33,7 +33,7 @@ export function UsersScreen() {
   const [created, setCreated] = useState<User | null>(null)
   const version = created?.id ?? 0
   return (
-    <ManagerPage title="Usuários" backAddress={useListAddress()} backLabel="Voltar para contratos">
+    <ManagerPage title="Realizar cadastro" backAddress={useListAddress()} backLabel="Voltar para contratos">
       <div role="status">
         {created && (
           <p className="mt-6 bg-preview px-4 py-3.5 font-semibold">
@@ -43,7 +43,7 @@ export function UsersScreen() {
       </div>
       <div className="mt-6 grid gap-x-16 gap-y-8 desktop:grid-cols-2">
         <section>
-          <h2 className="mb-4 text-xl/tight font-semibold">Cadastrar fiscal ou gestor</h2>
+          <h2 className="mb-4 text-xl/tight font-semibold">Cadastrar gestor ou fiscal</h2>
           <UserForm key={version} shouldFocus={created !== null} onSaved={setCreated} />
         </section>
         <section>

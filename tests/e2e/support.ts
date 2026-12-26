@@ -28,6 +28,11 @@ export async function enterAs(page: Page, profile: 'gestor' | 'fiscal') {
   await expect(page.getByRole('table', { name: 'Contratos' })).toBeVisible()
 }
 
+export async function chooseInMenu(page: Page, option: string) {
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await page.getByRole('navigation', { name: 'Principal' }).getByText(option, { exact: true }).click()
+}
+
 export async function openContract(page: Page, subject: string | RegExp) {
   await page.getByRole('link', { name: subject }).click()
   await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()

@@ -1,9 +1,5 @@
+import Image from 'next/image'
 
 export function Logo() {
-  return (
-    <svg className="flex-none" viewBox="0 0 34 34" width="34" height="34" aria-hidden="true">
-      <path className="fill-panel" d="M0 0h34v34H0z" />
-      <path className="fill-brand-accent" d="M0 0h17A17 17 0 0 1 0 17zM34 34H17a17 17 0 0 1 17-17z" />
-    </svg>
-  )
+  return <Image className="flex-none" src="/logo.png" alt="" width={44} height={44} unoptimized />
 }

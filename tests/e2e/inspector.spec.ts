@@ -1,12 +1,12 @@
-import { enterAs, expect, openContract, test } from './support.ts'
+import { chooseInMenu, enterAs, expect, openContract, test } from './support.ts'
 
 test.beforeEach(({ page }) => enterAs(page, 'fiscal'))
 
 test('does not see manager actions, not even by typing the address', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Contratos sob sua responsabilidade' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Cadastrar contrato' })).toBeHidden()
   await expect(page.getByLabel('Fiscal', { exact: true })).toBeHidden()
-  await expect(page.getByRole('link', { name: 'Usuários' })).toBeHidden()
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await expect(page.getByRole('navigation', { name: 'Principal' }).getByRole('link')).toHaveText(['Painel', 'Meus contratos'])
   for (const address of ['/usuarios', '/contratos/novo']) {
     await page.goto(address)
     await expect(page.getByText('Página não encontrada')).toBeVisible()
@@ -15,7 +15,7 @@ test('does not see manager actions, not even by typing the address', async ({ pa
 })
 
 test('cannot sign in under the wrong profile', async ({ page }) => {
-  await page.getByRole('button', { name: 'Sair' }).click()
+  await chooseInMenu(page, 'Sair')
   await page.getByText('Gestor', { exact: true }).click()
   await page.getByLabel('E-mail').fill('fiscal@serraclara.test')
   await page.getByLabel('Senha').fill('any password')

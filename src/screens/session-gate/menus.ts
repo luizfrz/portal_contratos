@@ -1,21 +1,21 @@
-import type { MenuItem } from '@/components/menu/menu'
+import type { HamburgerMenuItem } from '@/components/hamburger-menu/hamburger-menu'
 import type { Role } from '@/domain/types'
 import { CONTRACTS_ADDRESS, CREATE_CONTRACT_ADDRESS, DASHBOARD_ADDRESS, USERS_ADDRESS } from '@/hooks/addresses'
 
-export const MENUS: Record<Role, MenuItem[]> = {
+export const MENUS: Record<Role, HamburgerMenuItem[]> = {
   manager: [
-    { label: 'Painel', href: DASHBOARD_ADDRESS },
-    { label: 'Contratos', href: CONTRACTS_ADDRESS },
-    { label: 'Cadastrar contrato', href: CREATE_CONTRACT_ADDRESS },
-    { label: 'Usuários', href: USERS_ADDRESS },
+    { label: 'Painel', href: DASHBOARD_ADDRESS, icon: 'dashboard' },
+    { label: 'Contratos', href: CONTRACTS_ADDRESS, icon: 'contracts' },
+    { label: 'Cadastrar contrato', href: CREATE_CONTRACT_ADDRESS, icon: 'add' },
+    { label: 'Realizar cadastro', href: USERS_ADDRESS, icon: 'person' },
   ],
   inspector: [
-    { label: 'Painel', href: DASHBOARD_ADDRESS },
-    { label: 'Meus contratos', href: CONTRACTS_ADDRESS },
+    { label: 'Painel', href: DASHBOARD_ADDRESS, icon: 'dashboard' },
+    { label: 'Meus contratos', href: CONTRACTS_ADDRESS, icon: 'contracts' },
   ],
 }
 
-export function findCurrentHref(menu: MenuItem[], pathname: string): string | undefined {
+export function findCurrentHref(menu: HamburgerMenuItem[], pathname: string): string | undefined {
   const matches = menu.filter(({ href }) => pathname === href || pathname.startsWith(`${href}/`))
   return matches.toSorted((first, second) => second.href.length - first.href.length)[0]?.href
 }

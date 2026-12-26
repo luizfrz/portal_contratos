@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@/components/button/button'
 import { Field } from '@/components/field/field'
-import form from '@/components/form/form.module.css'
 import { SegmentedControl } from '@/components/segmented-control/segmented-control'
 import { SubmitFailure } from '@/components/submit-failure/submit-failure'
 import { findUserErrors } from '@/domain/schemas'
@@ -32,7 +31,7 @@ export function UserForm({ shouldFocus, onSaved }: UserFormProps) {
   return (
     <form
       ref={formRef}
-      className={form.form}
+      className="flex flex-col gap-4"
       noValidate
       onSubmit={(event) => {
         event.preventDefault()
@@ -49,7 +48,7 @@ export function UserForm({ shouldFocus, onSaved }: UserFormProps) {
         {(control) => <input {...control} type="email" autoComplete="off" value={draft.email} onChange={(event) => change({ email: event.target.value })} />}
       </Field>
       <SubmitFailure error={error} />
-      <div className={form.actions}>
+      <div className="flex flex-wrap justify-end gap-3">
         <Button type="submit" variant="primary" disabled={isSubmitting}>
           {isSubmitting ? 'Gravando…' : `Cadastrar ${draft.role === 'manager' ? 'gestor' : 'fiscal'}`}
         </Button>

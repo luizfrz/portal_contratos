@@ -13,7 +13,6 @@ import { useCurrentUser } from '@/hooks/current-user'
 import { useAsyncData } from '@/hooks/use-async-data'
 import { portal } from '@/services/portal'
 import { ContractFilterBar } from './contract-filter-bar'
-import styles from './contract-list-screen.module.css'
 import { ContractTable } from './contract-table'
 import { DeadlineMenu } from './deadline-menu'
 import { useContractFilters } from './use-contract-filters'
@@ -51,8 +50,8 @@ type ContractListResultProps = {
 function ContractListResult({ page, filters, isLoading, isManager, onClear, onChangePage }: ContractListResultProps) {
   const hasFilters = Object.entries(filters).some(([name, value]) => name !== 'page' && value !== undefined)
   return (
-    <div className={styles.result} aria-busy={isLoading}>
-      <div className={styles.count}>
+    <div className="flex flex-col gap-4" aria-busy={isLoading}>
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-muted">
         <p role="status">{describeResult(page, filters.expiryRange)}</p>
         {hasFilters && (
           <Button variant="text" onClick={onClear}>
@@ -83,8 +82,8 @@ export function ContractListScreen() {
   }
 
   return (
-    <section ref={listRef} className={styles.list}>
-      <h1 className={styles.title}>{isManager ? 'Contratos' : 'Contratos sob sua responsabilidade'}</h1>
+    <section ref={listRef} className="flex flex-col gap-4 px-gutter py-8">
+      <h1 className="text-page-title">{isManager ? 'Contratos' : 'Contratos sob sua responsabilidade'}</h1>
       <DeadlineMenu filters={filters} />
       <ContractFilterBar filters={filters} onChange={applyFilters} onType={applyTypedFilters} />
       {error && <LoadFailure error={error} onRetry={reload} />}

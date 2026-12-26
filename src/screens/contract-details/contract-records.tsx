@@ -2,15 +2,14 @@ import { AmendmentItem } from '@/components/amendment-item/amendment-item'
 import { OccurrenceItem } from '@/components/occurrence-item/occurrence-item'
 import { formatDateTime } from '@/domain/dates'
 import type { Contract } from '@/domain/types'
-import styles from './contract-records.module.css'
 
 export function ContractRecords({ amendments, occurrences, history }: Pick<Contract, 'amendments' | 'occurrences' | 'history'>) {
   return (
     <>
-      <div className={styles.columns}>
+      <div className="grid gap-x-16 gap-y-8 desktop:grid-cols-2">
         <section>
-          <h2 className={styles.title}>Aditivos e reajustes</h2>
-          {amendments.length === 0 && <p className={styles.empty}>Valor e prazo seguem como no contrato original.</p>}
+          <h2 className="mb-2 text-xl/tight font-semibold">Aditivos e reajustes</h2>
+          {amendments.length === 0 && <p className="text-muted">Valor e prazo seguem como no contrato original.</p>}
           <ul>
             {amendments.map((amendment) => (
               <AmendmentItem key={amendment.id} amendment={amendment} />
@@ -18,8 +17,8 @@ export function ContractRecords({ amendments, occurrences, history }: Pick<Contr
           </ul>
         </section>
         <section>
-          <h2 className={styles.title}>Ocorrências</h2>
-          {occurrences.length === 0 && <p className={styles.empty}>O fiscal ainda não registrou ocorrências.</p>}
+          <h2 className="mb-2 text-xl/tight font-semibold">Ocorrências</h2>
+          {occurrences.length === 0 && <p className="text-muted">O fiscal ainda não registrou ocorrências.</p>}
           <ul>
             {occurrences.map((occurrence) => (
               <OccurrenceItem key={occurrence.id} occurrence={occurrence} />
@@ -27,14 +26,14 @@ export function ContractRecords({ amendments, occurrences, history }: Pick<Contr
           </ul>
         </section>
       </div>
-      <section className={styles.history}>
-        <h2 className={styles.title}>Histórico de mudanças</h2>
+      <section className="border-t-[1.5px] border-ink py-5">
+        <h2 className="mb-2 text-xl/tight font-semibold">Histórico de mudanças</h2>
         <ol>
           {history.map((entry) => (
-            <li key={entry.id} className={styles.entry}>
-              <span className={styles.moment}>{formatDateTime(entry.createdAt)}</span>
+            <li key={entry.id} className="grid py-2 tablet:grid-cols-[150px_1fr] tablet:gap-6 tablet:py-1.5">
+              <span className="text-muted">{formatDateTime(entry.createdAt)}</span>
               <span>
-                {entry.action} {entry.detail} <span className={styles.author}>{entry.authorName}</span>
+                {entry.action} {entry.detail} <span className="text-sm text-muted">{entry.authorName}</span>
               </span>
             </li>
           ))}

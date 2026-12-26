@@ -1,11 +1,9 @@
 import { Button } from '@/components/button/button'
 import { Dialog } from '@/components/dialog/dialog'
-import form from '@/components/form/form.module.css'
 import { formatCnpj } from '@/domain/cnpj'
 import { formatDate } from '@/domain/dates'
 import { formatMoney } from '@/domain/money'
 import type { Inspector } from '@/domain/types'
-import styles from './contract-confirmation.module.css'
 import type { Submission } from './contract-form'
 
 type ContractConfirmationProps = { submission: Submission; inspectors: Inspector[]; onAnswer: (isConfirmed: boolean) => void }
@@ -23,15 +21,15 @@ export function ContractConfirmation({ submission: { data, document }, inspector
   return (
     <Dialog title="Confirma o cadastro?" onClose={() => onAnswer(false)}>
       <p>Confira os dados antes de gravar.</p>
-      <dl className={styles.facts}>
+      <dl className="mt-4 mb-6 grid gap-3">
         {facts.map(([label, value]) => (
           <div key={label}>
-            <dt className={styles.label}>{label}</dt>
+            <dt className="text-sm font-semibold text-muted">{label}</dt>
             <dd>{value}</dd>
           </div>
         ))}
       </dl>
-      <div className={form.actions}>
+      <div className="flex flex-wrap justify-end gap-3">
         <Button onClick={() => onAnswer(false)}>Voltar e corrigir</Button>
         <Button variant="primary" onClick={() => onAnswer(true)}>
           Confirmar cadastro

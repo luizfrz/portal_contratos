@@ -5,11 +5,9 @@ import { Loading } from '@/components/loading/loading'
 import { LoadFailure } from '@/components/status-message/load-failure'
 import type { Contract } from '@/domain/types'
 import { useAsyncData } from '@/hooks/use-async-data'
-import page from '@/screens/page.module.css'
 import { portal } from '@/services/portal'
 import { AmendmentDialog } from './amendment-dialog/amendment-dialog'
 import { ClosureDialog } from './closure-dialog'
-import styles from './contract-details-screen.module.css'
 import { ContractFacts } from './contract-facts'
 import { ContractFigures } from './contract-figures'
 import { ContractOpening, type DialogName } from './contract-opening'
@@ -32,7 +30,7 @@ export function ContractDetailsScreen({ id, initialNotice }: ContractDetailsScre
 
   if (!contract) {
     return (
-      <div className={page.page}>
+      <div className="px-gutter pt-6 pb-12">
         {error ? <LoadFailure error={error} onRetry={reload} /> : <Loading label="Carregando contrato…" />}
       </div>
     )
@@ -48,7 +46,7 @@ export function ContractDetailsScreen({ id, initialNotice }: ContractDetailsScre
   return (
     <>
       <ContractOpening contract={contract} notice={notice} onOpenDialog={setOpenDialog} />
-      <div className={styles.body}>
+      <div className="flex flex-col gap-8 px-gutter py-8">
         {error && <LoadFailure error={error} onRetry={reload} />}
         <ContractFigures contract={contract} />
         <ContractFacts key={contract.version} contract={contract} />

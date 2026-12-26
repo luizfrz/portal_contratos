@@ -1,5 +1,4 @@
 import type { ControlAttributes } from '../field/field'
-import styles from './pdf-input.module.css'
 
 type PdfInputProps = {
   control: ControlAttributes
@@ -12,12 +11,12 @@ export function PdfInput({ control, file, currentName, onChange }: PdfInputProps
   const name = file?.name ?? currentName ?? 'Escolha o PDF ou arraste até aqui'
   const support = file ? 'Pronto para enviar' : currentName ? 'Arquivo atual. Escolha outro só se quiser trocar.' : 'Até 15 MB'
   return (
-    <div className={styles.area}>
-      <p className={styles.name}>{name}</p>
-      <p className={styles.support}>{support}</p>
+    <div className="relative rounded-control border-[1.5px] border-dashed border-action px-4 py-6 text-center hover:bg-preview has-aria-invalid:border-error has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
+      <p className="font-semibold">{name}</p>
+      <p className="text-sm text-muted">{support}</p>
       <input
         {...control}
-        className={styles.input}
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
         type="file"
         accept="application/pdf,.pdf"
         onChange={(event) => onChange(event.target.files?.[0] ?? null)}

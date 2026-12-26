@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Button, ButtonLink } from '@/components/button/button'
 import { Field } from '@/components/field/field'
-import form from '@/components/form/form.module.css'
 import { PdfInput } from '@/components/pdf-input/pdf-input'
 import { SubmitFailure } from '@/components/submit-failure/submit-failure'
 import { findDocumentProblem } from '@/domain/documents'
@@ -10,7 +9,6 @@ import type { Contract, ContractInput, Inspector } from '@/domain/types'
 import { useSubmit } from '@/hooks/use-submit'
 import { useToday } from '@/hooks/use-today'
 import { mergeEdits } from './contract-draft'
-import styles from './contract-form.module.css'
 import { SupplierFields, useKnownSupplier } from './supplier-fields'
 import { TermAndValueFields } from './term-and-value-fields'
 
@@ -63,7 +61,7 @@ export function ContractForm({ saved, isAmended, currentDocumentName, inspectors
   return (
     <form
       ref={formRef}
-      className={styles.form}
+      className="mt-6 grid max-w-215 items-start gap-5 tablet:grid-cols-2 tablet:gap-6"
       noValidate
       onSubmit={(event) => {
         event.preventDefault()
@@ -85,19 +83,19 @@ export function ContractForm({ saved, isAmended, currentDocumentName, inspectors
           </select>
         )}
       </Field>
-      <div className={styles.wide}>
+      <div className="col-span-full">
         <Field label="Objeto" hint="O que está sendo contratado, como no texto do contrato." error={fieldErrors.subject}>
           {(control) => <textarea {...control} rows={2} value={data.subject} onChange={(event) => change({ subject: event.target.value })} />}
         </Field>
       </div>
       <SupplierFields data={data} isKnown={knownSupplier !== null} errors={fieldErrors} onChange={change} />
       <TermAndValueFields data={data} isLocked={isAmended} firstDate={today} errors={fieldErrors} onChange={change} />
-      <div className={styles.wide}>
+      <div className="col-span-full">
         <Field label="Contrato em PDF" error={fieldErrors.document}>
           {(control) => <PdfInput control={control} file={document} currentName={currentDocumentName} onChange={changeDocument} />}
         </Field>
       </div>
-      <div className={styles.wide}>
+      <div className="col-span-full has-[>[role=status]:empty]:hidden">
         <SubmitFailure
           error={error}
           onReload={() => {
@@ -106,7 +104,7 @@ export function ContractForm({ saved, isAmended, currentDocumentName, inspectors
           }}
         />
       </div>
-      <div className={`${styles.wide} ${form.actions}`}>
+      <div className="col-span-full flex flex-wrap justify-end gap-3">
         <ButtonLink href={options.cancelAddress}>Cancelar</ButtonLink>
         <Button type="submit" variant="primary" disabled={isSubmitting || options.isReloading}>
           {isSubmitting ? 'Gravando…' : options.submitLabel}

@@ -1,5 +1,5 @@
 import { useId, useState, type KeyboardEvent } from 'react'
-import styles from './supplier-combobox.module.css'
+import { CONTROL_CLASS, DROPDOWN_ARROW_CLASS } from '../control-class'
 import { ALL_SUPPLIERS, useSupplierOptions, type SearchSuppliers } from './use-supplier-options'
 
 type SupplierComboboxProps = {
@@ -50,9 +50,9 @@ export function SupplierCombobox({ selectedName, onSelect, search }: SupplierCom
   }
 
   return (
-    <div className={styles.combobox}>
+    <div className={DROPDOWN_ARROW_CLASS}>
       <input
-        className={styles.input}
+        className={`${CONTROL_CLASS} pr-9 text-ellipsis placeholder:text-ink`}
         role="combobox"
         aria-label="Fornecedor"
         aria-autocomplete="list"
@@ -70,12 +70,12 @@ export function SupplierCombobox({ selectedName, onSelect, search }: SupplierCom
         onKeyDown={handleKeyDown}
         onBlur={() => (typedText === '' ? choose(undefined) : close())}
       />
-      <ul id={listId} className={styles.list} role="listbox" aria-label="Fornecedores" hidden={!isListVisible}>
+      <ul id={listId} className="absolute inset-x-0 top-full z-2 mt-1 max-h-77 overflow-y-auto rounded-control border-[1.5px] border-field-border bg-surface" role="listbox" aria-label="Fornecedores" hidden={!isListVisible}>
         {options.map((option, index) => (
           <li
             key={option.id ?? 'all'}
             id={optionId(index)}
-            className={styles.option}
+            className="min-h-11 cursor-pointer px-3 py-2.5 hover:bg-preview aria-selected:bg-preview aria-selected:outline-2 aria-selected:-outline-offset-2 aria-selected:outline-action"
             role="option"
             aria-selected={index === activeIndex}
             onMouseDown={(event) => event.preventDefault()}
@@ -85,7 +85,7 @@ export function SupplierCombobox({ selectedName, onSelect, search }: SupplierCom
           </li>
         ))}
       </ul>
-      <div role="status">{isOpen && hasNoMatch && <p className={styles.empty}>Nenhum fornecedor encontrado.</p>}</div>
+      <div role="status">{isOpen && hasNoMatch && <p className="absolute inset-x-0 top-full z-2 mt-1 rounded-control border-[1.5px] border-field-border bg-surface px-3 py-2.5 text-muted">Nenhum fornecedor encontrado.</p>}</div>
     </div>
   )
 }

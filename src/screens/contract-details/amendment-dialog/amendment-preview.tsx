@@ -1,4 +1,3 @@
-import form from '@/components/form/form.module.css'
 import { countDays } from '@/components/labels'
 import { applyAmendment, exceedsIncreaseLimit, findAmendmentProblem, sumIncreases } from '@/domain/amendments'
 import { daysBetween, formatDate } from '@/domain/dates'
@@ -12,7 +11,7 @@ function TermPreview({ contract, newEndDate }: { contract: Contract; newEndDate:
   const days = daysBetween(contract.endDate, newEndDate)
   return (
     <p>
-      O término passa de {formatDate(contract.endDate)} para <strong>{formatDate(newEndDate)}</strong> ({withSign(days, countDays(Math.abs(days)))}).
+      O término passa de {formatDate(contract.endDate)} para <strong className="font-semibold">{formatDate(newEndDate)}</strong> ({withSign(days, countDays(Math.abs(days)))}).
     </p>
   )
 }
@@ -21,7 +20,7 @@ function ValuePreview({ contract, newValueInCents }: { contract: Contract; newVa
   const difference = newValueInCents - contract.valueInCents
   return (
     <p>
-      O valor passa de {formatMoney(contract.valueInCents)} para <strong>{formatMoney(newValueInCents)}</strong> (
+      O valor passa de {formatMoney(contract.valueInCents)} para <strong className="font-semibold">{formatMoney(newValueInCents)}</strong> (
       {withSign(difference, formatMoney(Math.abs(difference)))}).
     </p>
   )
@@ -35,7 +34,7 @@ export function AmendmentPreview({ contract, change }: { contract: Contract; cha
   return (
     <div role="status">
       {outcome && (
-        <div className={form.preview}>
+        <div className="bg-preview px-4 py-3.5">
           {change.type === 'term' ? (
             <TermPreview contract={contract} newEndDate={outcome.endDate} />
           ) : (

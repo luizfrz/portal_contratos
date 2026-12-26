@@ -1,4 +1,4 @@
-import styles from './filter.module.css'
+import { CONTROL_CLASS, DROPDOWN_ARROW_CLASS } from '../control-class'
 
 type SharedProps = { label: string; value: string; onChange: (value: string) => void }
 type FilterProps = SharedProps &
@@ -9,7 +9,7 @@ export function Filter(props: FilterProps) {
   if (props.kind === 'search') {
     return (
       <input
-        className={styles.control}
+        className={`${CONTROL_CLASS} appearance-none text-ellipsis`}
         type="search"
         aria-label={label}
         placeholder={label}
@@ -19,8 +19,8 @@ export function Filter(props: FilterProps) {
     )
   }
   return (
-    <span className={styles.select}>
-      <select className={styles.control} aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
+    <span className={`block ${DROPDOWN_ARROW_CLASS}`}>
+      <select className={`${CONTROL_CLASS} appearance-none pr-9 text-ellipsis`} aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
         {props.options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}

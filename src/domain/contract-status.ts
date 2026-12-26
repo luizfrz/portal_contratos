@@ -1,11 +1,10 @@
-import type { ContractStatus, ContractSummary, ExpiryRange } from './types.ts'
+import type { ContractStatus, ContractSummary, Expiration, ExpiryRange } from './types.ts'
 import { daysBetween } from './dates.ts'
 
 export const EXPIRY_RANGES = [30, 60, 90] as const satisfies readonly ExpiryRange[]
-export const EXPIRY_HORIZON_DAYS = 90
-export const RANGE_FIRST_DAY: Record<ExpiryRange, number> = { 30: 0, 60: 31, 90: 61 }
 
 type Deadline = Pick<ContractSummary, 'endDate' | 'closedAt'>
+export type RangeTotal = { range: ExpiryRange; contractCount: number; totalInCents: number }
 export type DeadlineTone = 'due30' | 'due60' | 'due90' | 'overdue' | 'distant' | 'closed'
 
 export function getContractStatus(contract: Deadline, today: string): ContractStatus {
@@ -13,7 +12,7 @@ export function getContractStatus(contract: Deadline, today: string): ContractSt
   return contract.endDate < today ? 'overdue' : 'active'
 }
 
-export function findRangeOfDay(day: number): ExpiryRange | null {
+function findRangeOfDay(day: number): ExpiryRange | null {
   if (day < 0) return null
   return EXPIRY_RANGES.find((range) => day <= range) ?? null
 }
@@ -28,4 +27,15 @@ export function getDeadlineTone(contract: Deadline, today: string): DeadlineTone
   if (status !== 'active') return status
   const range = getExpiryRange(contract, today)
   return range ? `due${range}` : 'distant'
+}
+
+export function sumByRange(expirations: Expiration[], today: string): RangeTotal[] {
+  return EXPIRY_RANGES.map((range) => {
+    const inRange = expirations.filter(({ endDate }) => findRangeOfDay(daysBetween(today, endDate)) === range)
+    return {
+      range,
+      contractCount: inRange.reduce((total, { contractCount }) => total + contractCount, 0),
+      totalInCents: inRange.reduce((total, { totalInCents }) => total + totalInCents, 0),
+    }
+  })
 }

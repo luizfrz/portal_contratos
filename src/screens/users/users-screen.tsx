@@ -10,7 +10,6 @@ import { useListAddress } from '@/hooks/use-list-address'
 import { portal } from '@/services/portal'
 import { ManagerPage } from '../manager-page'
 import { UserForm } from './user-form'
-import styles from './users-screen.module.css'
 
 function UserList() {
   const { data: users, error, reload } = useAsyncData(portal.listUsers)
@@ -19,9 +18,9 @@ function UserList() {
   return (
     <ul>
       {users.map((user) => (
-        <li key={user.id} className={styles.user}>
-          <p className={styles.name}>{user.name}</p>
-          <p className={styles.support}>
+        <li key={user.id} className="border-b border-divider py-3">
+          <p className="font-semibold">{user.name}</p>
+          <p className="text-sm text-muted">
             {ROLE_LABELS[user.role]}, {user.email}
           </p>
         </li>
@@ -37,18 +36,18 @@ export function UsersScreen() {
     <ManagerPage title="Usuários" backAddress={useListAddress()} backLabel="Voltar para contratos">
       <div role="status">
         {created && (
-          <p className={styles.notice}>
+          <p className="mt-6 bg-preview px-4 py-3.5 font-semibold">
             Cadastro concluído: {created.name}, {ROLE_LABELS[created.role].toLowerCase()}.
           </p>
         )}
       </div>
-      <div className={styles.columns}>
+      <div className="mt-6 grid gap-x-16 gap-y-8 desktop:grid-cols-2">
         <section>
-          <h2 className={styles.title}>Cadastrar fiscal ou gestor</h2>
+          <h2 className="mb-4 text-xl/tight font-semibold">Cadastrar fiscal ou gestor</h2>
           <UserForm key={version} shouldFocus={created !== null} onSaved={setCreated} />
         </section>
         <section>
-          <h2 className={styles.title}>Quem usa o portal</h2>
+          <h2 className="mb-4 text-xl/tight font-semibold">Quem usa o portal</h2>
           <UserList key={version} />
         </section>
       </div>

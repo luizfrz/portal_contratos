@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import type { DeadlineTone } from '@/domain/contract-status'
-import styles from './deadline-tag.module.css'
+import { DEADLINE_TONE_CLASSES } from '../deadline-tone-class'
 
 export function DeadlineTag({ tone, children }: { tone: DeadlineTone; children: ReactNode }) {
-  return <span className={`${styles.tag} ${styles[tone]}`}>{children}</span>
+  const toneClass = tone === 'distant' || tone === 'closed' ? 'text-muted' : `px-2.25 ${DEADLINE_TONE_CLASSES[tone]}`
+  return <span className={`inline-block rounded-tag py-px whitespace-nowrap ${toneClass}`}>{children}</span>
 }

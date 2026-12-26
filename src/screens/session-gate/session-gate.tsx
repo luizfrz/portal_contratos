@@ -10,7 +10,6 @@ import { CurrentUserContext } from '@/hooks/current-user'
 import { useAsyncData } from '@/hooks/use-async-data'
 import { portal } from '@/services/portal'
 import { findCurrentHref, MENUS } from './menus'
-import styles from './session-gate.module.css'
 
 export function SessionGate({ children }: { children: ReactNode }) {
   const router = useRouter()
@@ -29,7 +28,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
 
   if (!user) {
     return (
-      <main className={styles.waiting}>
+      <main className="px-gutter py-6">
         {error ? <LoadFailure error={error} onRetry={reload} /> : <Loading label="Abrindo o portal…" />}
       </main>
     )
@@ -37,10 +36,10 @@ export function SessionGate({ children }: { children: ReactNode }) {
   const menu = MENUS[user.role]
   return (
     <CurrentUserContext value={user}>
-      <div className={styles.portal}>
+      <div className="flex min-h-dvh flex-col">
         <Header userName={user.name} role={user.role} menu={menu} currentHref={findCurrentHref(menu, pathname)} onSignOut={signOut} />
-        <main className={styles.content}>{children}</main>
-        <footer className={styles.footer}>Demonstração com dados fictícios. Nada do que for digitado sai deste navegador.</footer>
+        <main className="flex-1">{children}</main>
+        <footer className="border-t border-divider px-gutter py-4 text-sm text-muted">Demonstração com dados fictícios. Nada do que for digitado sai deste navegador.</footer>
       </div>
     </CurrentUserContext>
   )

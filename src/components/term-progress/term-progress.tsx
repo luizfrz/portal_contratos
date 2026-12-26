@@ -1,5 +1,4 @@
 import { daysBetween, formatDate } from '@/domain/dates'
-import styles from './term-progress.module.css'
 
 type TermProgressProps = { startDate: string; initialEndDate: string; endDate: string; currentDate: string }
 
@@ -13,10 +12,10 @@ export function TermProgress({ startDate, initialEndDate, endDate, currentDate }
   const isExtended = endDate > initialEndDate
   return (
     <>
-      <div className={styles.bar} aria-hidden="true">
-        {isExtended && <span className={styles.extension} style={{ left: `${initialEnd}%` }} />}
-        <span className={styles.elapsed} style={{ width: `${elapsed}%` }} />
-        {isExtended && <span className={styles.initialEnd} style={{ left: `${initialEnd}%` }} />}
+      <div className="relative h-4 bg-remaining" aria-hidden="true">
+        {isExtended && <span className="absolute inset-y-0 right-0 bg-brand-accent" style={{ left: `${initialEnd}%` }} />}
+        <span className="absolute inset-y-0 left-0 bg-action" style={{ width: `${elapsed}%` }} />
+        {isExtended && <span className="absolute -inset-y-1 w-0.5 bg-ink" style={{ left: `${initialEnd}%` }} />}
       </div>
       <p>
         {Math.round(elapsed)}% do prazo decorrido.

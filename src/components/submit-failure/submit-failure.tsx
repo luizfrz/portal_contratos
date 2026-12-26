@@ -1,14 +1,13 @@
 import type { ServiceError } from '@/services/types'
 import { Button } from '../button/button'
-import styles from './submit-failure.module.css'
 
 export function SubmitFailure({ error, onReload }: { error: ServiceError | null; onReload?: () => void }) {
   const isVisible = error !== null && error.kind !== 'session'
   return (
     <div role="status">
       {isVisible && (
-        <div className={styles.failure}>
-          <p>{error.message}</p>
+        <div className="flex flex-col items-start gap-2 rounded-control border-[1.5px] border-error px-4 py-3.5">
+          <p className="font-semibold text-error">{error.message}</p>
           {error.kind === 'connection' && (
             <Button type="submit" variant="text">
               Tentar de novo
@@ -16,7 +15,7 @@ export function SubmitFailure({ error, onReload }: { error: ServiceError | null;
           )}
           {error.kind === 'conflict' && onReload && (
             <>
-              <p className={styles.support}>O que você digitou continua aqui. Recarregue para usar a versão atual e confira antes de gravar.</p>
+              <p className="text-sm">O que você digitou continua aqui. Recarregue para usar a versão atual e confira antes de gravar.</p>
               <Button variant="text" onClick={onReload}>
                 Recarregar contrato
               </Button>

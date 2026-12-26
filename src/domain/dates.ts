@@ -33,19 +33,10 @@ export function addDays(date: string, days: number): string {
   return fromUtcTime(toUtcTime(date) + days * MILLISECONDS_PER_DAY)
 }
 
-export function firstDaysOfMonth(from: string, to: string): string[] {
-  const days = Array.from({ length: daysBetween(from, to) + 1 }, (_, index) => addDays(from, index))
-  return days.filter((day) => day.endsWith('-01'))
-}
-
 export function formatDate(date: string): string {
   return date.split('-').reverse().join('/')
 }
 
 export function formatDateTime(instant: string): string {
   return brasiliaDateTime.format(new Date(instant))
-}
-
-export function formatMonth(date: string, style: 'long' | 'short'): string {
-  return new Intl.DateTimeFormat('pt-BR', { month: style, timeZone: 'UTC' }).format(toUtcTime(date))
 }

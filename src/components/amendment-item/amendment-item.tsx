@@ -2,7 +2,6 @@ import { daysBetween, formatDate, formatDateTime } from '@/domain/dates'
 import { formatExactPercentage, formatMoney } from '@/domain/money'
 import type { Amendment } from '@/domain/types'
 import { countDays } from '../labels'
-import styles from '../record.module.css'
 
 const DESCRIBERS: Record<Amendment['type'], (amendment: Amendment) => string> = {
   term: ({ previousEndDate, newEndDate }) => {
@@ -22,15 +21,15 @@ export function AmendmentItem({ amendment }: { amendment: Amendment }) {
       ? [formatDate(amendment.previousEndDate), formatDate(amendment.newEndDate)]
       : [formatMoney(amendment.previousValueInCents), formatMoney(amendment.newValueInCents)]
   return (
-    <li className={styles.record}>
-      <h3 className={styles.title}>
+    <li className="flex flex-col gap-1 border-b border-divider py-3.5">
+      <h3 className="font-semibold">
         {amendment.sequence}. {DESCRIBERS[amendment.type](amendment)}
       </h3>
       <p>
         De {before} para {after}
       </p>
-      <p className={styles.text}>{amendment.justification}</p>
-      <p className={styles.support}>
+      <p className="whitespace-pre-line">{amendment.justification}</p>
+      <p className="text-sm text-muted">
         {amendment.authorName}, {formatDateTime(amendment.createdAt)}
       </p>
     </li>

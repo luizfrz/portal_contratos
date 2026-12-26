@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-# portal_contratos
-=======
 # Portal de contratos
 
 Portal da Prefeitura de Serra Clara (fictícia) para acompanhar o prazo e o valor dos contratos públicos. O gestor cadastra contratos e usuários, altera, registra aditivos e encerra. O fiscal acompanha os contratos sob sua responsabilidade e registra ocorrências.
@@ -57,12 +54,18 @@ window.simulate(null)             // volta ao normal
 
 | Menu | Gestor | Fiscal |
 | --- | --- | --- |
-| Painel: régua de 90 dias e os prazos mais próximos | Sim | Sim |
+| Painel: resumo, gráfico do que vence em 90 dias e os prazos mais próximos | Sim | Sim |
 | Contratos: lista com abas Todos, Vencidos, Até 30, 31 a 60 e 61 a 90 dias | Sim | Só os seus |
 | Cadastrar contrato | Sim | Não |
 | Usuários: cadastro de fiscal ou gestor | Sim | Não |
 
 O botão "Modo escuro" ou "Modo claro" guarda a escolha em um cookie. Sem escolha, vale o tema do aparelho.
+
+## Estilo
+
+As telas usam [Tailwind CSS 4](https://tailwindcss.com), com as classes direto nos componentes. As cores, os tamanhos de título e os pontos de quebra ficam em `src/app/globals.css`, no bloco `@theme`. As cores padrão do Tailwind foram retiradas, então só existem as do projeto, cada uma com a versão clara e a escura.
+
+O gráfico do painel é HTML e CSS, sem biblioteca.
 
 ## Onde fica cada coisa
 
@@ -78,10 +81,9 @@ O botão "Modo escuro" ou "Modo claro" guarda a escolha em um cookie. Sem escolh
 
 ## O que falta
 
-- A API, o banco de dados, a autenticação e o armazenamento dos arquivos. O que a API precisa oferecer está em [docs/CONTRATO-DA-API.md](docs/CONTRATO-DA-API.md).
+- A API, o banco de dados, a autenticação e o armazenamento dos arquivos. O que a API precisa oferecer está em [docs/CONTRATO-DA-API.md](docs/CONTRATO-DA-API.md), e o prompt para construí-la, em [docs/back-end.md](docs/back-end.md).
 - A permissão conferida no servidor. Hoje a interface e a simulação escondem o que o perfil não pode fazer, e isso não é segurança.
 - Senha de verdade e a forma de criar e recuperar a senha de cada usuário.
 - CNPJ com letras no cadastro. O campo aceita só números, mas a regra em `src/domain/cnpj.ts` já valida o formato novo.
 
 O calendário dos campos de data segue o idioma do navegador. Em um navegador em inglês, a data aparece como `mm/dd/yyyy` nesses campos.
->>>>>>> 87b4a8f (Inital commit project portal)

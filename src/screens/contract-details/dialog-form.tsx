@@ -1,7 +1,6 @@
 import type { ReactNode, RefObject } from 'react'
 import { Button } from '@/components/button/button'
 import { Dialog } from '@/components/dialog/dialog'
-import form from '@/components/form/form.module.css'
 import { SubmitFailure } from '@/components/submit-failure/submit-failure'
 import type { ServiceError } from '@/services/types'
 
@@ -21,7 +20,7 @@ export function DialogForm({ title, children, submission, isReloading, onSubmit,
     <Dialog title={title} onClose={onClose}>
       <form
         ref={formRef}
-        className={form.form}
+        className="flex flex-col gap-4"
         noValidate
         onSubmit={(event) => {
           event.preventDefault()
@@ -36,7 +35,7 @@ export function DialogForm({ title, children, submission, isReloading, onSubmit,
             onReload()
           }}
         />
-        <div className={form.actions}>
+        <div className="flex flex-wrap justify-end gap-3">
           <Button onClick={onClose}>Cancelar</Button>
           <Button type="submit" variant="primary" disabled={isSubmitting || isReloading}>
             {isSubmitting ? 'Gravando…' : title}

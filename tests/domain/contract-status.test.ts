@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { getContractStatus, getDeadlineTone, getExpiryRange } from '../../src/domain/contract-status.ts'
+import { getContractStatus, getDeadlineTone, getExpiryRange, sumByRange } from '../../src/domain/contract-status.ts'
 import { addDays } from '../../src/domain/dates.ts'
 
 const TODAY = '2026-12-26'
@@ -26,4 +26,13 @@ test('names the tone of each deadline', () => {
   assert.equal(getDeadlineTone(endingIn(31), TODAY), 'due60')
   assert.equal(getDeadlineTone(endingIn(91), TODAY), 'distant')
   assert.equal(getDeadlineTone(endingIn(-1), TODAY), 'overdue')
+})
+
+test('adds up what expires in each range, including the empty ones', () => {
+  const expiring = (days: number, contractCount: number, totalInCents: number) => ({ endDate: addDays(TODAY, days), contractCount, totalInCents })
+  assert.deepEqual(sumByRange([expiring(0, 1, 100), expiring(30, 2, 50), expiring(90, 1, 7)], TODAY), [
+    { range: 30, contractCount: 3, totalInCents: 150 },
+    { range: 60, contractCount: 0, totalInCents: 0 },
+    { range: 90, contractCount: 1, totalInCents: 7 },
+  ])
 })

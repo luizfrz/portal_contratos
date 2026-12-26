@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { Button } from '@/components/button/button'
 import { Field } from '@/components/field/field'
-import form from '@/components/form/form.module.css'
 import { SegmentedControl } from '@/components/segmented-control/segmented-control'
 import { SubmitFailure } from '@/components/submit-failure/submit-failure'
 import { ThemeToggle } from '@/components/theme-toggle/theme-toggle'
@@ -15,7 +14,6 @@ import type { Role } from '@/domain/types'
 import { useSubmit } from '@/hooks/use-submit'
 import { CITY_HALL_NAME, PORTAL_NAME } from '@/portal-identity'
 import { portal } from '@/services/portal'
-import styles from './sign-in-screen.module.css'
 
 type Credentials = { role: Role; email: string; password: string }
 type SignInScreenProps = { destination: string; hasSessionEnded: boolean }
@@ -52,23 +50,23 @@ export function SignInScreen({ destination, hasSessionEnded }: SignInScreenProps
   }
 
   return (
-    <div className={styles.screen}>
-      <TileMural className={styles.mural} />
-      <main className={styles.side}>
-        <div className={styles.theme}>
+    <div className="grid min-h-dvh grid-rows-[9rem_1fr] desktop:grid-cols-2 desktop:grid-rows-none">
+      <TileMural className="block size-full desktop:sticky desktop:top-0 desktop:h-dvh" />
+      <main className="flex min-w-0 flex-col">
+        <div className="self-end px-4 pt-4">
           <ThemeToggle />
         </div>
-        <div className={styles.content}>
-          <p className={styles.cityHall}>{CITY_HALL_NAME}</p>
-          <h1 className={styles.title}>{PORTAL_NAME}</h1>
+        <div className="mx-auto w-full max-w-140 px-4 pt-4 pb-8 desktop:my-auto desktop:px-12 desktop:pt-8">
+          <p className="text-muted">{CITY_HALL_NAME}</p>
+          <h1 className="my-3 text-page-title">{PORTAL_NAME}</h1>
           {hasSessionEnded && (
-            <p className={styles.notice} role="status">
+            <p className="mb-4 bg-preview px-4 py-3.5" role="status">
               Sua sessão terminou. Entre novamente para continuar de onde parou.
             </p>
           )}
           <form
             ref={formRef}
-            className={form.form}
+            className="flex flex-col gap-4"
             noValidate
             onSubmit={(event) => {
               event.preventDefault()
@@ -91,7 +89,7 @@ export function SignInScreen({ destination, hasSessionEnded }: SignInScreenProps
               {isSubmitting ? 'Entrando…' : 'Entrar'}
             </Button>
           </form>
-          <p className={styles.demonstration}>
+          <p className="mt-6 text-sm text-muted">
             Demonstração com dados fictícios. Escolha o perfil e use qualquer senha.
           </p>
         </div>

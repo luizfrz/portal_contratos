@@ -30,7 +30,7 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 
 ## Regras gerais
 
-**Sessão.** Cookie `HttpOnly`, `Secure` e `SameSite=Lax`, no mesmo endereço do portal. O navegador nunca guarda token. As chamadas que gravam precisam conferir a origem do pedido.
+**Sessão.** Cookie `HttpOnly`, `Secure` e `SameSite=Strict`, no mesmo endereço do portal. O navegador nunca guarda token. As chamadas que gravam precisam conferir a origem do pedido.
 
 **Permissão.** Sempre conferida no servidor. Esconder o botão na tela não protege nada.
 

@@ -6,7 +6,6 @@ import type { ContractFilters, ContractStatus } from '@/domain/types'
 import { useAsyncData } from '@/hooks/use-async-data'
 import { useCurrentUser } from '@/hooks/current-user'
 import { portal } from '@/services/portal'
-import styles from './contract-filter-bar.module.css'
 import { useSearchText } from './use-search-text'
 
 type ContractFilterBarProps = {
@@ -54,11 +53,11 @@ export function ContractFilterBar({ filters, onChange, onType }: ContractFilterB
   }
 
   return (
-    <div className={styles.search} role="search" aria-label="Filtrar contratos">
+    <div className="grid gap-1" role="search" aria-label="Filtrar contratos">
       <Filter kind="search" label="Número, objeto, fornecedor ou CNPJ" value={search.text} onChange={search.changeText} />
       <details open={isExpanded} onToggle={(event) => setIsExpanded(event.currentTarget.open)}>
-        <summary className={styles.summary}>Mais filtros</summary>
-        <div className={styles.filters}>
+        <summary className="w-fit cursor-pointer py-2.5 font-semibold text-action">Mais filtros</summary>
+        <div className="grid gap-2 pt-1 pb-2 desktop:auto-cols-fr desktop:grid-flow-col desktop:gap-3">
           <SupplierCombobox selectedName={supplierName} onSelect={(supplierId) => onChange({ supplierId })} search={portal.searchSuppliers} />
           <Filter kind="select" label="Situação" value={filters.status ?? ''} options={STATUS_OPTIONS} onChange={changeStatus} />
           {role === 'manager' && <InspectorFilter inspectorId={filters.inspectorId} onChange={onChange} />}

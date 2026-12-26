@@ -1,12 +1,13 @@
 import { Button, ButtonLink } from '@/components/button/button'
 import { DeadlineAlert } from '@/components/deadline-alert/deadline-alert'
+import { describeDeadline } from '@/components/describe-deadline'
 import { getDeadlineTone } from '@/domain/contract-status'
+import { formatDate } from '@/domain/dates'
 import type { Contract } from '@/domain/types'
 import { CONTRACTS_ADDRESS } from '@/hooks/addresses'
 import { useCurrentUser } from '@/hooks/current-user'
 import { useListAddress } from '@/hooks/use-list-address'
 import { useToday } from '@/hooks/use-today'
-import { describeAlert } from './describe-next-step'
 
 export type DialogName = 'amendment' | 'occurrence' | 'closure'
 type ContractOpeningProps = { contract: Contract; notice: string | null; onOpenDialog: (dialog: DialogName) => void }
@@ -23,11 +24,24 @@ function ManagerActions({ id, onOpenDialog }: { id: number; onOpenDialog: Contra
   )
 }
 
+function DeadlineNotice({ contract }: { contract: Contract }) {
+  const today = useToday()
+  const tone = getDeadlineTone(contract, today)
+  const deadline = describeDeadline(contract, today)
+  if (tone === 'distant') return null
+  if (tone === 'closed') {
+    return (
+      <p className="bg-preview px-gutter py-3.5">
+        <strong className="font-semibold">{deadline}.</strong> Motivo: {contract.closureReason}
+      </p>
+    )
+  }
+  return <DeadlineAlert tone={tone}>{tone === 'overdue' ? deadline : `${deadline}, em ${formatDate(contract.endDate)}`}</DeadlineAlert>
+}
+
 export function ContractOpening({ contract, notice, onOpenDialog }: ContractOpeningProps) {
   const { role } = useCurrentUser()
-  const today = useToday()
   const listAddress = useListAddress()
-  const tone = getDeadlineTone(contract, today)
   return (
     <>
       <div className="flex flex-col items-start gap-4 px-gutter py-6">
@@ -46,7 +60,7 @@ export function ContractOpening({ contract, notice, onOpenDialog }: ContractOpen
         </div>
         <div role="status" className="empty:contents">{notice && <p className="bg-preview px-4 py-3.5 font-semibold">{notice}</p>}</div>
       </div>
-      {tone !== 'distant' && <DeadlineAlert tone={tone} {...describeAlert(contract, { tone, today, role })} />}
+      <DeadlineNotice contract={contract} />
     </>
   )
 }

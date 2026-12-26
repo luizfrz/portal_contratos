@@ -90,6 +90,8 @@
     color: var(--color-ink);
     font-variant-numeric: tabular-nums;
     overflow-wrap: break-word;
+    /* Without this, loaded content pushes the page down and hides its top on short screens. */
+    overflow-anchor: none;
   }
 
   :focus-visible {

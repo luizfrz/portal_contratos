@@ -8,7 +8,7 @@ export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme()
   const isDark = theme === 'dark'
   return (
-    <Button onClick={toggleTheme}>
+    <Button onClick={toggleTheme} aria-label={isDark ? 'Modo claro' : 'Modo escuro'}>
       <svg className="size-5 fill-none stroke-current stroke-2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={isDark ? SUN : MOON} />
       </svg>

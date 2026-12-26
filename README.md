@@ -105,6 +105,5 @@ O gráfico do painel é HTML e CSS, sem biblioteca.
 
 - Publicação do portal, da API e do banco na Vercel, com o passo a passo acima.
 - Trocar a senha depois do primeiro acesso e recuperar a senha esquecida.
-- CNPJ com letras no cadastro. O campo aceita só números, mas a regra em `src/domain/cnpj.ts` já valida o formato novo.
 
 O calendário dos campos de data segue o idioma do navegador. Em um navegador em inglês, a data aparece como `mm/dd/yyyy` nesses campos.

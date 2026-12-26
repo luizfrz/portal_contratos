@@ -1,4 +1,4 @@
-import { formatCnpj, keepCnpjDigits } from '@/domain/cnpj'
+import { formatCnpj, normalizeCnpj } from '@/domain/cnpj'
 import type { SupplierInput } from '@/domain/types'
 import { Field } from '../field/field'
 
@@ -12,15 +12,15 @@ type CompanyFieldsProps = {
 export function CompanyFields({ company, errors, isKnown = false, onChange }: CompanyFieldsProps) {
   return (
     <>
-      <Field label="CNPJ" hint="Somente números." error={errors.cnpj}>
+      <Field label="CNPJ" hint="14 caracteres, com números ou letras." error={errors.cnpj}>
         {(control) => (
           <input
             {...control}
-            inputMode="numeric"
+            autoCapitalize="characters"
             autoComplete="off"
             placeholder="00.000.000/0000-00"
             value={formatCnpj(company.cnpj)}
-            onChange={(event) => onChange({ cnpj: keepCnpjDigits(event.target.value) })}
+            onChange={(event) => onChange({ cnpj: normalizeCnpj(event.target.value) })}
           />
         )}
       </Field>

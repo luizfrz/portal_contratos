@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { AmendmentChange, ClosureInput, Contract, ContractInput, OccurrenceInput } from './types.ts'
+import type { AmendmentChange, ClosureInput, Contract, ContractInput, OccurrenceInput, UserInput } from './types.ts'
 import { findAmendmentProblem, type AmendableContract } from './amendments/index.ts'
 import { isValidCnpj } from './cnpj.ts'
 import { formatDate, isValidDate } from './dates.ts'
@@ -14,6 +14,7 @@ export const TEXT_LIMITS = {
   justification: { min: 10, max: 2_000 },
   description: { min: 10, max: 4_000 },
   reason: { min: 5, max: 500 },
+  userName: { min: 2, max: 200 },
 } as const
 
 function requiredText(field: keyof typeof TEXT_LIMITS, emptyMessage: string) {
@@ -62,6 +63,11 @@ const occurrenceSchema = z.object({
 
 const closureSchema = z.object({ reason: requiredText('reason', 'Informe o motivo do encerramento.') })
 
+const userSchema = z.object({
+  name: requiredText('userName', 'Informe o nome completo.'),
+  email: z.string().trim().min(1, 'Informe o e-mail.').pipe(z.email('Este e-mail não é válido. Exemplo: nome@serraclara.test')),
+})
+
 function collectErrors(schema: z.ZodType, input: unknown): FieldErrors {
   const result = schema.safeParse(input)
   if (result.success) return {}
@@ -70,7 +76,19 @@ function collectErrors(schema: z.ZodType, input: unknown): FieldErrors {
   return errors
 }
 
-export const findContractErrors = (input: ContractInput) => collectErrors(contractSchema, input)
+type ContractDates = Pick<ContractInput, 'startDate' | 'endDate'>
+
+function findRetroactiveDates(input: ContractDates, today: string, saved?: ContractDates): FieldErrors {
+  const fields = ['startDate', 'endDate'] as const
+  const retroactive = fields.filter((field) => input[field] < today && input[field] !== saved?.[field])
+  return Object.fromEntries(retroactive.map((field) => [field, 'Escolha uma data a partir de hoje.']))
+}
+
+export function findContractErrors(input: ContractInput, today: string, saved?: ContractDates): FieldErrors {
+  return { ...findRetroactiveDates(input, today, saved), ...collectErrors(contractSchema, input) }
+}
+
+export const findUserErrors = (input: UserInput) => collectErrors(userSchema, input)
 
 export const findClosureErrors = (input: Pick<ClosureInput, 'reason'>) => collectErrors(closureSchema, input)
 

@@ -6,6 +6,7 @@ import { createDirectoryService } from './directory.ts'
 import { createSessionService } from './session.ts'
 import { createBrowserNetwork } from './simulation.ts'
 import { createDatabaseStore, type DatabaseStorage } from './storage.ts'
+import { createUserService } from './users.ts'
 
 type MockOptions = Pick<MockContext, 'network' | 'now'> & { getStorage: () => DatabaseStorage }
 
@@ -16,6 +17,7 @@ export function createMockPortal({ network, now, getStorage }: MockOptions): Por
     ...createContractReader(context),
     ...createContractWriter(context),
     ...createDirectoryService(context),
+    ...createUserService(context),
   }
 }
 

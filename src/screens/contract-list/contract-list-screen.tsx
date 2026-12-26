@@ -1,8 +1,9 @@
 'use client'
 
 import { useCallback, useRef } from 'react'
-import { Button, ButtonLink } from '@/components/button/button'
+import { Button } from '@/components/button/button'
 import { countContracts, RANGE_LABELS } from '@/components/labels'
+import { Loading, LoadingLabel } from '@/components/loading/loading'
 import { Pagination } from '@/components/pagination/pagination'
 import { LoadFailure } from '@/components/status-message/load-failure'
 import { StatusMessage } from '@/components/status-message/status-message'
@@ -14,8 +15,7 @@ import { portal } from '@/services/portal'
 import { ContractFilterBar } from './contract-filter-bar'
 import styles from './contract-list-screen.module.css'
 import { ContractTable } from './contract-table'
-import { DashboardPanel } from './dashboard-panel'
-import { buildListAddress } from './filter-address'
+import { DeadlineMenu } from './deadline-menu'
 import { useContractFilters } from './use-contract-filters'
 
 const NO_FILTERS: ContractFilters = {
@@ -59,6 +59,7 @@ function ContractListResult({ page, filters, isLoading, isManager, onClear, onCh
             Limpar filtros
           </Button>
         )}
+        {isLoading && <LoadingLabel>Atualizando…</LoadingLabel>}
       </div>
       {page.items.length > 0 ? <ContractTable contracts={page.items} /> : <EmptyList hasFilters={hasFilters} isManager={isManager} />}
       <Pagination page={page.page} pageCount={page.pageCount} onChange={onChangePage} />
@@ -67,66 +68,36 @@ function ContractListResult({ page, filters, isLoading, isManager, onClear, onCh
 }
 
 function useContractList(filters: ContractFilters) {
-  const { query, supplierId, inspectorId } = filters
-  const dashboard = useAsyncData(useCallback(() => portal.getDashboard({ query, supplierId, inspectorId }), [query, supplierId, inspectorId]))
-  const list = useAsyncData(useCallback(async () => ({ page: await portal.listContracts(filters), filters }), [filters]))
-  return {
-    dashboard: dashboard.data,
-    list: list.data,
-    error: dashboard.error ?? list.error,
-    isLoading: list.isLoading,
-    reload: () => {
-      dashboard.reload()
-      list.reload()
-    },
-  }
+  return useAsyncData(useCallback(async () => ({ page: await portal.listContracts(filters), filters }), [filters]))
 }
 
 export function ContractListScreen() {
   const listRef = useRef<HTMLElement>(null)
   const isManager = useCurrentUser().role === 'manager'
   const { filters, applyFilters, applyTypedFilters } = useContractFilters()
-  const { dashboard, list, error, isLoading, reload } = useContractList(filters)
+  const { data: list, error, isLoading, reload } = useContractList(filters)
 
-  function toggleRange(range: ExpiryRange) {
-    const status = filters.status === 'active' ? filters.status : undefined
-    applyFilters({ status, expiryRange: filters.expiryRange === range ? undefined : range })
-  }
   function changePage(next: number) {
     applyFilters({ page: next })
     listRef.current?.scrollIntoView()
   }
 
   return (
-    <>
-      <DashboardPanel
-        dashboard={dashboard}
-        selectedRange={filters.expiryRange}
-        overdueAddress={buildListAddress({ ...filters, status: 'overdue', expiryRange: undefined, page: undefined })}
-        onToggleRange={toggleRange}
-      />
-      <section ref={listRef} className={styles.list}>
-        <div className={styles.heading}>
-          <h2 className={styles.title}>{isManager ? 'Contratos' : 'Contratos sob sua responsabilidade'}</h2>
-          {isManager && (
-            <ButtonLink variant="primary" href="/contratos/novo">
-              Cadastrar contrato
-            </ButtonLink>
-          )}
-        </div>
-        <ContractFilterBar filters={filters} onChange={applyFilters} onType={applyTypedFilters} />
-        {error && <LoadFailure error={error} onRetry={reload} />}
-        {!list && !error && <StatusMessage title="Carregando contratos…" />}
-        {list && !error && (
-          <ContractListResult
-            {...list}
-            isLoading={isLoading}
-            isManager={isManager}
-            onClear={() => applyFilters(NO_FILTERS)}
-            onChangePage={changePage}
-          />
-        )}
-      </section>
-    </>
+    <section ref={listRef} className={styles.list}>
+      <h1 className={styles.title}>{isManager ? 'Contratos' : 'Contratos sob sua responsabilidade'}</h1>
+      <DeadlineMenu filters={filters} />
+      <ContractFilterBar filters={filters} onChange={applyFilters} onType={applyTypedFilters} />
+      {error && <LoadFailure error={error} onRetry={reload} />}
+      {!list && !error && <Loading label="Carregando contratos…" />}
+      {list && !error && (
+        <ContractListResult
+          {...list}
+          isLoading={isLoading}
+          isManager={isManager}
+          onClear={() => applyFilters(NO_FILTERS)}
+          onChangePage={changePage}
+        />
+      )}
+    </section>
   )
 }

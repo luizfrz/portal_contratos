@@ -1,4 +1,7 @@
+export const DASHBOARD_ADDRESS = '/painel'
 export const CONTRACTS_ADDRESS = '/contratos'
+export const CREATE_CONTRACT_ADDRESS = `${CONTRACTS_ADDRESS}/novo`
+export const USERS_ADDRESS = '/usuarios'
 export const SESSION_ENDED_REASON = 'sessao'
 
 export function buildSignInAddress({ pathname, search }: Pick<Location, 'pathname' | 'search'>, reason?: string): string {
@@ -8,6 +11,6 @@ export function buildSignInAddress({ pathname, search }: Pick<Location, 'pathnam
 }
 
 export function resolveDestination(requested: unknown): string {
-  const isPortalAddress = typeof requested === 'string' && /^\/contratos($|[/?])/.test(requested)
-  return isPortalAddress ? requested : CONTRACTS_ADDRESS
+  const isPortalAddress = typeof requested === 'string' && /^\/(painel|contratos|usuarios)($|[/?])/.test(requested)
+  return isPortalAddress ? requested : DASHBOARD_ADDRESS
 }

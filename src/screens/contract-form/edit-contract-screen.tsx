@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useCallback } from 'react'
+import { Loading } from '@/components/loading/loading'
 import { LoadFailure } from '@/components/status-message/load-failure'
 import { StatusMessage } from '@/components/status-message/status-message'
 import type { Contract, Inspector } from '@/domain/types'
@@ -10,7 +11,7 @@ import { useAsyncData } from '@/hooks/use-async-data'
 import { portal } from '@/services/portal'
 import { toContractInput } from './contract-draft'
 import { ContractForm } from './contract-form'
-import { ManagerFormPage } from './form-page'
+import { ManagerPage } from '../manager-page'
 
 type EditFormProps = { contract: Contract; inspectors: Inspector[]; isReloading: boolean; onReload: () => void }
 
@@ -43,10 +44,10 @@ export function EditContractScreen({ id }: { id: number }) {
   }, [id])
   const { data, error, isLoading, reload } = useAsyncData(load)
   return (
-    <ManagerFormPage title="Alterar contrato" backAddress={`${CONTRACTS_ADDRESS}/${id}`} backLabel="Voltar para o contrato">
+    <ManagerPage title="Alterar contrato" backAddress={`${CONTRACTS_ADDRESS}/${id}`} backLabel="Voltar para o contrato">
       {error && <LoadFailure error={error} onRetry={reload} />}
-      {!data && !error && <StatusMessage title="Carregando contrato…" />}
+      {!data && !error && <Loading label="Carregando contrato…" />}
       {data && <EditForm {...data} isReloading={isLoading} onReload={reload} />}
-    </ManagerFormPage>
+    </ManagerPage>
   )
 }

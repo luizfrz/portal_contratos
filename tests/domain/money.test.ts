@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { adjustByPercentage, formatCompactMoney, formatMoney, parseMoneyDigits, parsePercentage } from '../../src/domain/money.ts'
+import { adjustByPercentage, formatCompactMoney, formatMoney, isPercentageDraft, parseMoneyDigits, parsePercentage } from '../../src/domain/money.ts'
 
 const withPlainSpaces = (text: string) => text.replace(/\s/g, ' ')
 
@@ -24,6 +24,11 @@ test('reads percentages written with comma or point', () => {
   assert.equal(parsePercentage('4,56'), 4.56)
   assert.equal(parsePercentage(' -1.2% '), -1.2)
   for (const invalid of ['', 'abc', '1,2,3', '1.000,5']) assert.ok(Number.isNaN(parsePercentage(invalid)))
+})
+
+test('accepts only a decimal number while a percentage is typed', () => {
+  for (const draft of ['', '-', '4', '4,', '4,56', '4.5678', '-1,2']) assert.ok(isPercentageDraft(draft), draft)
+  for (const draft of ['a', '4a', '4,5,6', '1.000,5', '4,56789', '4-']) assert.equal(isPercentageDraft(draft), false, draft)
 })
 
 test('formats money in Brazilian style', () => {

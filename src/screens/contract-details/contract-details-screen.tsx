@@ -1,8 +1,8 @@
 'use client'
 
 import { useCallback, useState, type ReactNode } from 'react'
+import { Loading } from '@/components/loading/loading'
 import { LoadFailure } from '@/components/status-message/load-failure'
-import { StatusMessage } from '@/components/status-message/status-message'
 import type { Contract } from '@/domain/types'
 import { useAsyncData } from '@/hooks/use-async-data'
 import page from '@/screens/page.module.css'
@@ -33,7 +33,7 @@ export function ContractDetailsScreen({ id, initialNotice }: ContractDetailsScre
   if (!contract) {
     return (
       <div className={page.page}>
-        {error ? <LoadFailure error={error} onRetry={reload} /> : <StatusMessage title="Carregando contrato…" />}
+        {error ? <LoadFailure error={error} onRetry={reload} /> : <Loading label="Carregando contrato…" />}
       </div>
     )
   }

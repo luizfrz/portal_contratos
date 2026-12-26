@@ -9,16 +9,9 @@
   padding: var(--space-32) var(--gutter);
 }
 
-.heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-12);
-}
-
 .title {
-  font: var(--font-dialog-title);
+  font: var(--font-page-title);
+  letter-spacing: -0.015em;
 }
 
 .count {

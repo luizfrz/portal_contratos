@@ -18,7 +18,7 @@ const failsAs = (kind: ServiceErrorKind, field?: string) => (error: unknown) => 
 export function describePortalService(createPortal: () => PortalService) {
   async function enterAs(profile: 'gestor' | 'fiscal') {
     const portal = createPortal()
-    const user = await portal.signIn(`${profile}@serraclara.test`, PASSWORD)
+    const user = await portal.signIn(`${profile}@serraclara.test`, PASSWORD, profile === 'gestor' ? 'manager' : 'inspector')
     const { today } = await portal.getDashboard({})
     return { portal, user, today }
   }
@@ -53,7 +53,39 @@ export function describePortalService(createPortal: () => PortalService) {
   })
 
   test('session: refuses an unknown e-mail', async () => {
-    await assert.rejects(createPortal().signIn('ninguem@serraclara.test', PASSWORD), failsAs('validation'))
+    await assert.rejects(createPortal().signIn('ninguem@serraclara.test', PASSWORD, 'manager'), failsAs('validation'))
+  })
+
+  test('session: refuses an account under the wrong profile', async () => {
+    await assert.rejects(createPortal().signIn('fiscal@serraclara.test', PASSWORD, 'manager'), failsAs('validation'))
+  })
+
+  test('users: a new inspector signs in and becomes available for contracts', async () => {
+    const { portal } = await enterAs('gestor')
+    const input = { name: 'Lia Campos', email: ' Lia.Campos@serraclara.test ', role: 'inspector' } as const
+    const user = await portal.createUser(input)
+    assert.equal(user.email, 'lia.campos@serraclara.test')
+    assert.ok((await portal.listInspectors()).some(({ id }) => id === user.id))
+    assert.ok((await portal.listUsers()).some(({ id }) => id === user.id))
+    await assert.rejects(portal.createUser(input), failsAs('validation', 'email'))
+    await assert.rejects(portal.createUser({ ...input, name: '', email: 'lia' }), failsAs('validation', 'name'))
+    assert.deepEqual(await portal.signIn(user.email, PASSWORD, 'inspector'), user)
+    await assert.rejects(portal.listUsers(), failsAs('notFound'))
+    await assert.rejects(portal.createUser({ ...input, email: 'outra@serraclara.test' }), failsAs('notFound'))
+  })
+
+  test('create and update: refuse dates before today, but keep the ones already saved', async () => {
+    const { portal, today } = await enterAs('gestor')
+    const input = await buildInput(portal, today)
+    await assert.rejects(portal.createContract({ ...input, startDate: addDays(today, -1) }, PDF), failsAs('validation', 'startDate'))
+    const { items } = await portal.listContracts({ expiryRange: 90 })
+    const contracts = await Promise.all(items.map(({ id }) => portal.getContract(id)))
+    const saved = contracts.find(({ amendments, startDate }) => amendments.length === 0 && startDate < today)
+    assert.ok(saved)
+    const update = { version: saved.version, document: null }
+    await assert.rejects(portal.updateContract(saved.id, { ...update, data: { ...saved, startDate: addDays(saved.startDate, 1) } }), failsAs('validation', 'startDate'))
+    const updated = await portal.updateContract(saved.id, { ...update, data: { ...saved, subject: 'Objeto revisto pela secretaria' } })
+    assert.equal(updated.startDate, saved.startDate)
   })
 
   test('create: appears in the dashboard, in the list and in the supplier directory', async () => {
@@ -146,7 +178,7 @@ export function describePortalService(createPortal: () => PortalService) {
     const { user } = await enterAs('fiscal')
     const other = items.find(({ inspectorName }) => inspectorName !== user.name)
     assert.ok(other)
-    await portal.signIn('fiscal@serraclara.test', PASSWORD)
+    await portal.signIn('fiscal@serraclara.test', PASSWORD, 'inspector')
     await assert.rejects(portal.getContract(other.id), failsAs('notFound'))
   })
 
@@ -160,7 +192,7 @@ export function describePortalService(createPortal: () => PortalService) {
     assert.equal(updated.occurrences[0]?.description, input.description)
     assert.equal(updated.version, contract.version)
     await assert.rejects(portal.addOccurrence(own.id, { ...input, occurredOn: addDays(today, 1) }), failsAs('validation', 'occurredOn'))
-    await portal.signIn('gestor@serraclara.test', PASSWORD)
+    await portal.signIn('gestor@serraclara.test', PASSWORD, 'manager')
     await assert.rejects(portal.addOccurrence(own.id, input), failsAs('notFound'))
   })
 

@@ -3,7 +3,7 @@
 =======
 # Portal de contratos
 
-Portal da Prefeitura de Serra Clara (fictícia) para acompanhar o prazo e o valor dos contratos públicos. O gestor cadastra, altera, registra aditivos e encerra. O fiscal acompanha os contratos sob sua responsabilidade e registra ocorrências.
+Portal da Prefeitura de Serra Clara (fictícia) para acompanhar o prazo e o valor dos contratos públicos. O gestor cadastra contratos e usuários, altera, registra aditivos e encerra. O fiscal acompanha os contratos sob sua responsabilidade e registra ocorrências.
 
 Esta etapa tem só a interface. Os dados são simulados e ficam no navegador.
 
@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Abra <http://localhost:3000> e entre com um destes perfis, com qualquer senha:
+Abra <http://localhost:3000>, escolha o perfil em "Entrar como" e use qualquer senha. O e-mail de demonstração já vem preenchido:
 
 | Perfil | E-mail |
 | --- | --- |
@@ -39,6 +39,7 @@ Antes do primeiro `test:e2e`, instale o navegador com `npx playwright install ch
 ## O que é simulado
 
 - **Dados.** Os 34 contratos de exemplo são criados a partir da data de hoje, para sempre haver prazos perto do fim. O que você cadastra fica no `sessionStorage`: sobrevive ao recarregar e some ao fechar a aba.
+- **Usuários.** Quem o gestor cadastra em "Usuários" entra com o e-mail cadastrado, no perfil certo e com qualquer senha, enquanto a aba estiver aberta.
 - **PDF.** O arquivo enviado fica só na memória e abre até a página ser recarregada. Os contratos de exemplo mostram o nome do arquivo, mas não há arquivo para abrir.
 - **Rede.** Cada resposta demora de 150 a 400 ms, para as telas de carregamento aparecerem.
 
@@ -51,6 +52,17 @@ window.simulate('conflict')       // outra pessoa alterou o contrato
 window.simulate('sessionExpired') // sessão terminada, até entrar de novo
 window.simulate(null)             // volta ao normal
 ```
+
+## Menus
+
+| Menu | Gestor | Fiscal |
+| --- | --- | --- |
+| Painel: régua de 90 dias e os prazos mais próximos | Sim | Sim |
+| Contratos: lista com abas Todos, Vencidos, Até 30, 31 a 60 e 61 a 90 dias | Sim | Só os seus |
+| Cadastrar contrato | Sim | Não |
+| Usuários: cadastro de fiscal ou gestor | Sim | Não |
+
+O botão "Modo escuro" ou "Modo claro" guarda a escolha em um cookie. Sem escolha, vale o tema do aparelho.
 
 ## Onde fica cada coisa
 
@@ -68,7 +80,8 @@ window.simulate(null)             // volta ao normal
 
 - A API, o banco de dados, a autenticação e o armazenamento dos arquivos. O que a API precisa oferecer está em [docs/CONTRATO-DA-API.md](docs/CONTRATO-DA-API.md).
 - A permissão conferida no servidor. Hoje a interface e a simulação escondem o que o perfil não pode fazer, e isso não é segurança.
-- Cadastro de usuários e recuperação de senha.
+- Senha de verdade e a forma de criar e recuperar a senha de cada usuário.
+- CNPJ com letras no cadastro. O campo aceita só números, mas a regra em `src/domain/cnpj.ts` já valida o formato novo.
 
 O calendário dos campos de data segue o idioma do navegador. Em um navegador em inglês, a data aparece como `mm/dd/yyyy` nesses campos.
 >>>>>>> 87b4a8f (Inital commit project portal)

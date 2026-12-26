@@ -1,4 +1,4 @@
-export const CNPJ_LENGTH = 14
+const CNPJ_LENGTH = 14
 const BASE_LENGTH = 12
 const HIGHEST_WEIGHT = 9
 const LOWEST_WEIGHT = 2
@@ -24,6 +24,8 @@ export function calculateCheckDigits(base: string): string {
 export function normalizeCnpj(text: string): string {
   return text.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, CNPJ_LENGTH)
 }
+
+export const keepCnpjDigits = (text: string) => text.replace(/\D/g, '').slice(0, CNPJ_LENGTH)
 
 export function isValidCnpj(text: string): boolean {
   const cnpj = normalizeCnpj(text)

@@ -1,0 +1,30 @@
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-24);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  border-block: 3px solid transparent;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.item:hover {
+  border-bottom-color: var(--divider);
+}
+
+.item[aria-current] {
+  border-bottom-color: var(--action);
+  color: var(--action);
+  font-weight: 600;
+}
+
+@media (max-width: 599px) {
+  .items {
+    column-gap: var(--space-12);
+  }
+}

@@ -3,11 +3,11 @@ import type { MockContext } from './context.ts'
 
 export function createSessionService({ store, network }: MockContext): SessionService {
   return {
-    async signIn(email, password) {
+    async signIn(email, password, role) {
       await network.receive('signIn')
       const database = store.read()
-      const user = database.users.find((candidate) => candidate.email === email.trim().toLowerCase())
-      if (!user || !password) throw new ServiceError('validation', 'E-mail ou senha incorretos. Confira e tente de novo.')
+      const user = database.users.find((candidate) => candidate.email === email.trim().toLowerCase() && candidate.role === role)
+      if (!user || !password) throw new ServiceError('validation', 'E-mail, senha ou perfil incorretos. Confira e tente de novo.')
       store.write({ ...database, currentUserId: user.id })
       return user
     },

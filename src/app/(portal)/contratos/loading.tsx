@@ -1,10 +1,10 @@
-import { StatusMessage } from '@/components/status-message/status-message'
+import { Loading } from '@/components/loading/loading'
 import page from '@/screens/page.module.css'
 
-export default function Loading() {
+export default function ContractsLoading() {
   return (
     <div className={page.page}>
-      <StatusMessage title="Carregando…" />
+      <Loading label="Carregando…" />
     </div>
   )
 }

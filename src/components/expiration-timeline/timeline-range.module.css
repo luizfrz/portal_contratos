@@ -5,10 +5,7 @@
   align-items: flex-start;
   min-width: 0;
   padding: var(--space-12) 0 0;
-  border: 0;
-  background: none;
-  text-align: start;
-  cursor: pointer;
+  text-decoration: none;
 }
 
 .range + .range {
@@ -16,19 +13,7 @@
 }
 
 .range:hover {
-  background: color-mix(in srgb, var(--panel-selected) 45%, transparent);
-}
-
-.range[aria-pressed='true'] {
   background: var(--panel-selected);
-}
-
-.range[aria-pressed='true']::before {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  background: var(--range-color);
-  content: '';
 }
 
 .range:focus-visible {

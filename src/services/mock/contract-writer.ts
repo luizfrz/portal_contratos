@@ -43,7 +43,8 @@ function createRegistration({ store, network, now, documentUrls }: MockContext):
     const documentErrors = await findDocumentErrors(document)
     const database = store.read()
     const user = requireRole(database, 'manager')
-    rejectInvalidFields({ ...findContractErrors(data), ...findNumberErrors(database.contracts, data.number), ...documentErrors })
+    const contractErrors = findContractErrors(data, dateInBrasilia(now()))
+    rejectInvalidFields({ ...contractErrors, ...findNumberErrors(database.contracts, data.number), ...documentErrors })
     const parties = findParties(database, data)
     const authorship = { authorName: user.name, createdAt: now().toISOString() }
     const registered = buildContract(nextId(database.contracts), toContractFields(data, parties), authorship)
@@ -54,10 +55,9 @@ function createRegistration({ store, network, now, documentUrls }: MockContext):
   }
 }
 
-function findRevisionErrors(database: MockDatabase, contract: Contract, data: ContractInput) {
+function findRevisionErrors({ contracts }: MockDatabase, contract: Contract, data: ContractInput) {
   return {
-    ...findContractErrors(data),
-    ...findNumberErrors(database.contracts, data.number, contract.id),
+    ...findNumberErrors(contracts, data.number, contract.id),
     ...findLockedFieldErrors(contract, data),
   }
 }
@@ -71,7 +71,8 @@ function createRevision({ store, network, now, documentUrls }: MockContext): Con
     const contract = requireContract(database, user, id)
     rejectClosedContract(contract)
     rejectOutdatedVersion(contract, version)
-    rejectInvalidFields({ ...findRevisionErrors(database, contract, data), ...documentErrors })
+    const contractErrors = findContractErrors(data, dateInBrasilia(now()), contract)
+    rejectInvalidFields({ ...contractErrors, ...findRevisionErrors(database, contract, data), ...documentErrors })
     const parties = findParties(database, data)
     const revision = {
       ...toContractFields(data, parties),

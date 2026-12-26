@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { EXPIRY_HORIZON_DAYS, RANGE_FIRST_DAY } from '@/domain/contract-status'
 import { daysBetween } from '@/domain/dates'
 import { formatCompactMoney } from '@/domain/money'
@@ -14,23 +15,20 @@ type TimelineRangeProps = {
   today: string
   expirations: Expiration[]
   highestTotalInCents: number
-  isSelected: boolean
-  onToggle: () => void
+  href: string
 }
 
-export function TimelineRange({ range, today, expirations, highestTotalInCents, isSelected, onToggle }: TimelineRangeProps) {
+export function TimelineRange({ range, today, expirations, highestTotalInCents, href }: TimelineRangeProps) {
   const firstDay = RANGE_FIRST_DAY[range]
   const dayCount = range - firstDay + 1
   const contractCount = expirations.reduce((total, expiration) => total + expiration.contractCount, 0)
   const totalInCents = expirations.reduce((total, expiration) => total + expiration.totalInCents, 0)
   const toPercentage = (days: number) => `${(days / dayCount) * 100}%`
   return (
-    <button
-      type="button"
+    <Link
       className={`${styles.range} ${styles[`due${range}`]}`}
       style={{ width: `${(dayCount / DAY_COUNT) * 100}%` }}
-      aria-pressed={isSelected}
-      onClick={onToggle}
+      href={href}
     >
       <span className={styles.label}>{RANGE_LABELS[range]}</span>
       <span className={styles.count}>{countContracts(contractCount)}</span>
@@ -48,6 +46,6 @@ export function TimelineRange({ range, today, expirations, highestTotalInCents, 
           />
         ))}
       </span>
-    </button>
+    </Link>
   )
 }

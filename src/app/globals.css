@@ -61,6 +61,14 @@
   --gutter: max(var(--space-24), calc((100% - 1360px) / 2));
 }
 
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
 @media (max-width: 899px) {
   :root {
     --font-headline: 700 36px / 1.08 var(--font-archivo), sans-serif;

@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import { CONTRACTS_ADDRESS, resolveDestination } from './addresses'
+import { CONTRACTS_ADDRESS } from './addresses'
 
 const STORAGE_KEY = 'portal-list-address'
 const ignoreChanges = () => () => {}
@@ -7,7 +7,7 @@ const ignoreChanges = () => () => {}
 export function useListAddress(): string {
   return useSyncExternalStore(
     ignoreChanges,
-    () => resolveDestination(sessionStorage.getItem(STORAGE_KEY)),
+    () => sessionStorage.getItem(STORAGE_KEY) ?? CONTRACTS_ADDRESS,
     () => CONTRACTS_ADDRESS,
   )
 }

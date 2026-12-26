@@ -1,5 +1,6 @@
 export type Role = 'manager' | 'inspector'
 export type User = { id: number; name: string; email: string; role: Role }
+export type UserInput = Omit<User, 'id'>
 export type Supplier = { id: number; name: string; cnpj: string }
 export type Inspector = { id: number; name: string }
 

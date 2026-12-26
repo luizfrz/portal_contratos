@@ -3,15 +3,9 @@ import { countContracts, STATUS_LABELS } from '@/components/labels'
 import { Metric } from '@/components/metric/metric'
 import { daysBetween } from '@/domain/dates'
 import { formatMoney } from '@/domain/money'
-import type { Dashboard, Expiration, ExpiryRange } from '@/domain/types'
+import type { Dashboard, Expiration } from '@/domain/types'
+import { buildListAddress } from '../contract-list/filter-address'
 import styles from './dashboard-panel.module.css'
-
-type DashboardPanelProps = {
-  dashboard: Dashboard | null
-  selectedRange: ExpiryRange | undefined
-  overdueAddress: string
-  onToggleRange: (range: ExpiryRange) => void
-}
 
 const countExpirations = (expirations: Expiration[]) =>
   expirations.reduce((total, { contractCount }) => total + contractCount, 0)
@@ -23,7 +17,7 @@ function buildHeadline({ today, expirations }: Dashboard): string {
   return `${countContracts(count)} ${count === 1 ? 'vence' : 'vencem'} em até ${inThirtyDays ? 30 : 90} dias`
 }
 
-export function DashboardPanel({ dashboard, selectedRange, overdueAddress, onToggleRange }: DashboardPanelProps) {
+export function DashboardPanel({ dashboard }: { dashboard: Dashboard | undefined }) {
   if (!dashboard) {
     return (
       <section className={styles.panel}>
@@ -41,15 +35,14 @@ export function DashboardPanel({ dashboard, selectedRange, overdueAddress, onTog
           <Metric
             label={STATUS_LABELS.overdue}
             value={dashboard.overdueCount.toLocaleString('pt-BR')}
-            href={dashboard.overdueCount > 0 ? overdueAddress : undefined}
+            href={dashboard.overdueCount > 0 ? buildListAddress({ status: 'overdue' }) : undefined}
           />
         </dl>
       </div>
       <ExpirationTimeline
         today={dashboard.today}
         expirations={dashboard.expirations}
-        selectedRange={selectedRange}
-        onToggleRange={onToggleRange}
+        buildRangeHref={(expiryRange) => buildListAddress({ expiryRange })}
       />
     </section>
   )

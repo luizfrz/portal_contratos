@@ -1,0 +1,10 @@
+.facts {
+  display: grid;
+  gap: var(--space-12);
+  margin-block: var(--space-16) var(--space-24);
+}
+
+.label {
+  color: var(--text-muted);
+  font: var(--font-support-strong);
+}

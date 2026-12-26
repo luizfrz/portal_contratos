@@ -23,6 +23,8 @@ export function parseMoneyDigits(text: string): number {
   return Math.min(Number(digits), MAX_VALUE_IN_CENTS)
 }
 
+export const isPercentageDraft = (text: string) => /^-?\d*([.,]\d{0,4})?$/.test(text)
+
 export function parsePercentage(text: string): number {
   const normalized = text.trim().replace('%', '').replace(',', '.')
   return /^-?\d+(\.\d{1,4})?$/.test(normalized) ? Number(normalized) : NaN

@@ -1,0 +1,48 @@
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding-block: var(--space-32);
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  font: var(--font-body-strong);
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--remaining);
+  border-top-color: var(--action);
+  border-radius: 50%;
+  animation: turn 0.8s linear infinite;
+}
+
+.line {
+  height: 48px;
+  border-radius: var(--radius-control);
+  background: var(--disabled);
+  animation: breathe 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .line {
+    animation: none;
+  }
+}

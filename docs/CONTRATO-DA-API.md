@@ -23,6 +23,8 @@ Os endereços e códigos HTTP são uma proposta desta etapa. Os dados, as regras
 | `searchSuppliers` | `GET /api/suppliers` | Gestor e fiscal |
 | `getSupplier` | `GET /api/suppliers/{id}` | Gestor e fiscal |
 | `listInspectors` | `GET /api/inspectors` | Gestor e fiscal |
+| `listUsers` | `GET /api/users` | Gestor |
+| `createUser` | `POST /api/users` | Gestor |
 
 O gestor vê todos os contratos. O fiscal vê só os contratos em que é o responsável, inclusive nos totais do painel e da lista.
 
@@ -68,11 +70,11 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 
 ## Sessão
 
-### `signIn(email, password)`
+### `signIn(email, password, role)`
 
-- **Envia:** `{ "email": "...", "password": "..." }`
+- **Envia:** `{ "email": "...", "password": "...", "role": "manager" }`, em que `role` é `manager` ou `inspector`
 - **Responde:** 200 com `User` e o cookie da sessão.
-- **Erros:** `validation`, com a mesma mensagem para e-mail desconhecido e senha errada. Não use `session` aqui, que significa sessão terminada. Limite as tentativas seguidas.
+- **Erros:** `validation`, com a mesma mensagem para e-mail desconhecido, senha errada e perfil diferente do cadastrado. O perfil da sessão vem sempre do cadastro, nunca do que foi enviado. Não use `session` aqui, que significa sessão terminada. Limite as tentativas seguidas.
 
 ### `getCurrentUser()`
 
@@ -127,7 +129,7 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 | `supplierCnpj` | CNPJ válido |
 | `supplierName` | De 2 a 200 caracteres. Se o CNPJ já existe, vale o nome já cadastrado. Se não, o fornecedor é criado |
 | `valueInCents` | Maior que zero |
-| `startDate`, `endDate` | Datas reais, com o término depois do início |
+| `startDate`, `endDate` | Datas reais, a partir de hoje em Brasília, com o término depois do início |
 | `inspectorId` | Um fiscal que existe |
 | `document` | Obrigatório, até 15 MB. O conteúdo começa com `%PDF-`; não confie no nome nem no tipo informado |
 
@@ -136,7 +138,7 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 - **Envia:** `multipart/form-data` com `version`, `data` (JSON de `ContractInput`) e `document`, só se o arquivo for trocado.
 - **Responde:** 200 com `Contract`.
 - **Erros:** `validation`, `notFound` e `conflict`.
-- **Regras:** as mesmas do cadastro. Depois do primeiro aditivo, `valueInCents`, `startDate` e `endDate` não mudam mais por aqui. Antes dele, mudar o valor ou o término também muda `initialValueInCents` ou `initialEndDate`.
+- **Regras:** as mesmas do cadastro, mas uma data já gravada pode continuar no passado. Só uma data mudada precisa ser a partir de hoje. Depois do primeiro aditivo, `valueInCents`, `startDate` e `endDate` não mudam mais por aqui. Antes dele, mudar o valor ou o término também muda `initialValueInCents` ou `initialEndDate`.
 
 ### `addAmendment(id, input)`
 
@@ -185,6 +187,20 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 ### `listInspectors()`
 
 - **Responde:** 200 com todos os `Inspector`, em ordem alfabética.
+
+## Usuários
+
+### `listUsers()`
+
+- **Responde:** 200 com todos os `User`, em ordem alfabética.
+- **Erros:** `notFound` para o fiscal.
+
+### `createUser(input)`
+
+- **Envia:** `name` (de 2 a 200 caracteres), `email` e `role`.
+- **Responde:** 201 com `User`. O e-mail é gravado sem espaços em volta e em minúsculas.
+- **Erros:** `validation` para nome curto, e-mail inválido ou já cadastrado, e `notFound` para o fiscal.
+- **A decidir:** como a pessoa cria a senha. A sugestão é um convite por e-mail com prazo. Nunca devolva senha na resposta.
 
 ## Como conferir
 

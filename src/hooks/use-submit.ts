@@ -5,14 +5,13 @@ import { useLeaveWhenSessionEnds } from './use-leave-when-session-ends'
 
 type SubmitOptions<Input, Result> = {
   validate: (input: Input) => FieldErrors | Promise<FieldErrors>
+  confirm?: (input: Input) => Promise<boolean>
   send: (input: Input) => Promise<Result>
   onSuccess: (result: Result) => void
 }
 
-async function sendWhenValid<Input, Result>({ validate, send }: SubmitOptions<Input, Result>, input: Input) {
-  const errors = await validate(input)
+function rejectInvalidFields(errors: FieldErrors) {
   if (Object.keys(errors).length > 0) throw new ServiceError('validation', 'Confira os campos destacados.', errors)
-  return send(input)
 }
 
 const removeField = (error: unknown, field: string) => {
@@ -38,9 +37,14 @@ export function useSubmit<Input, Result>(options: SubmitOptions<Input, Result>) 
   async function submit(input: Input) {
     if (isInFlight.current) return
     isInFlight.current = true
-    setIsSubmitting(true)
     try {
-      options.onSuccess(await sendWhenValid(options, input))
+      rejectInvalidFields(await options.validate(input))
+      if (options.confirm && !(await options.confirm(input))) {
+        isInFlight.current = false
+        return
+      }
+      setIsSubmitting(true)
+      options.onSuccess(await options.send(input))
     } catch (reason) {
       isInFlight.current = false
       setIsSubmitting(false)

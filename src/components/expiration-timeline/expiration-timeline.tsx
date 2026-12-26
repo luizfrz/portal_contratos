@@ -10,8 +10,7 @@ const LAST_DAY_WITH_ROOM_FOR_LABEL = 75
 type ExpirationTimelineProps = {
   today: string
   expirations: Expiration[]
-  selectedRange: ExpiryRange | undefined
-  onToggleRange: (range: ExpiryRange) => void
+  buildRangeHref: (range: ExpiryRange) => string
 }
 
 function MonthTick({ day, date }: { day: number; date: string }) {
@@ -28,11 +27,11 @@ function MonthTick({ day, date }: { day: number; date: string }) {
   )
 }
 
-export function ExpirationTimeline({ today, expirations, selectedRange, onToggleRange }: ExpirationTimelineProps) {
+export function ExpirationTimeline({ today, expirations, buildRangeHref }: ExpirationTimelineProps) {
   const highestTotalInCents = Math.max(...expirations.map(({ totalInCents }) => totalInCents))
   const months = firstDaysOfMonth(addDays(today, 1), addDays(today, EXPIRY_HORIZON_DAYS))
   return (
-    <div role="group" aria-label="Vencimentos nos próximos 90 dias. Escolha uma faixa para filtrar a lista.">
+    <div role="group" aria-label="Vencimentos nos próximos 90 dias. Escolha uma faixa para ver os contratos.">
       <div className={styles.ranges}>
         {EXPIRY_RANGES.map((range) => (
           <TimelineRange
@@ -41,8 +40,7 @@ export function ExpirationTimeline({ today, expirations, selectedRange, onToggle
             today={today}
             expirations={expirations.filter(({ endDate }) => findRangeOfDay(daysBetween(today, endDate)) === range)}
             highestTotalInCents={highestTotalInCents}
-            isSelected={range === selectedRange}
-            onToggle={() => onToggleRange(range)}
+            href={buildRangeHref(range)}
           />
         ))}
       </div>

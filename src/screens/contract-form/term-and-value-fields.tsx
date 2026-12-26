@@ -7,11 +7,12 @@ import styles from './contract-form.module.css'
 type TermAndValueFieldsProps = {
   data: Pick<ContractInput, 'valueInCents' | 'startDate' | 'endDate'>
   isLocked: boolean
+  firstDate: string
   errors: FieldErrors
   onChange: (edits: Partial<ContractInput>) => void
 }
 
-export function TermAndValueFields({ data, isLocked, errors, onChange }: TermAndValueFieldsProps) {
+export function TermAndValueFields({ data, isLocked, firstDate, errors, onChange }: TermAndValueFieldsProps) {
   const lock = { disabled: isLocked, hint: isLocked ? 'Muda somente por aditivo.' : undefined }
   return (
     <>
@@ -20,10 +21,10 @@ export function TermAndValueFields({ data, isLocked, errors, onChange }: TermAnd
       </Field>
       <div className={styles.dates}>
         <Field label="Início" error={errors.startDate} {...lock}>
-          {(control) => <input {...control} type="date" value={data.startDate} onChange={(event) => onChange({ startDate: event.target.value })} />}
+          {(control) => <input {...control} type="date" min={firstDate} value={data.startDate} onChange={(event) => onChange({ startDate: event.target.value })} />}
         </Field>
         <Field label="Término" error={errors.endDate} {...lock}>
-          {(control) => <input {...control} type="date" value={data.endDate} onChange={(event) => onChange({ endDate: event.target.value })} />}
+          {(control) => <input {...control} type="date" min={firstDate} value={data.endDate} onChange={(event) => onChange({ endDate: event.target.value })} />}
         </Field>
       </div>
     </>

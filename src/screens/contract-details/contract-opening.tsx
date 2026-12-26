@@ -32,9 +32,7 @@ export function ContractOpening({ contract, notice, onOpenDialog }: ContractOpen
   return (
     <>
       <div className={styles.opening}>
-        <ButtonLink variant="text" href={listAddress}>
-          Voltar para contratos
-        </ButtonLink>
+        <ButtonLink href={listAddress}>Voltar para contratos</ButtonLink>
         <div className={styles.heading}>
           <div>
             <p className={styles.number}>Contrato nº {contract.number}</p>

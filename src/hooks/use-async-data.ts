@@ -27,11 +27,12 @@ export function useAsyncData<Data>(load: () => Promise<Data>) {
   const { data, error } = settled
   if (error && !(error instanceof ServiceError)) throw error
   useLeaveWhenSessionEnds(error as ServiceError | null)
+  const isLoading = settled.load !== load || settled.attempt !== attempt
 
   return {
     data,
-    error: error as ServiceError | null,
-    isLoading: settled.load !== load || settled.attempt !== attempt,
+    error: isLoading ? null : (error as ServiceError | null),
+    isLoading,
     reload: () => setAttempt((current) => current + 1),
     replaceData: (next: Data) => setSettled((previous) => ({ ...previous, data: next, error: null })),
   }

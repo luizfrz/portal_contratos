@@ -1,18 +1,19 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { Loading } from '@/components/loading/loading'
 import { LoadFailure } from '@/components/status-message/load-failure'
-import { StatusMessage } from '@/components/status-message/status-message'
-import type { ContractInput } from '@/domain/types'
 import { CONTRACTS_ADDRESS } from '@/hooks/addresses'
 import { useAsyncData } from '@/hooks/use-async-data'
+import { useConfirmation } from '@/hooks/use-confirmation'
 import { useListAddress } from '@/hooks/use-list-address'
 import { portal } from '@/services/portal'
+import { ContractConfirmation } from './contract-confirmation'
 import { EMPTY_CONTRACT } from './contract-draft'
-import { ContractForm } from './contract-form'
-import { ManagerFormPage } from './form-page'
+import { ContractForm, type Submission } from './contract-form'
+import { ManagerPage } from '../manager-page'
 
-async function createContract({ data, document }: { data: ContractInput; document: File | null }) {
+async function createContract({ data, document }: Submission) {
   if (!document) throw new Error('The form must require a document before creating a contract.')
   return portal.createContract(data, document)
 }
@@ -21,10 +22,11 @@ export function CreateContractScreen() {
   const router = useRouter()
   const listAddress = useListAddress()
   const { data: inspectors, error, reload } = useAsyncData(portal.listInspectors)
+  const { pendingInput, confirm, answer } = useConfirmation<Submission>()
   return (
-    <ManagerFormPage title="Cadastrar contrato" backAddress={listAddress} backLabel="Voltar para contratos">
+    <ManagerPage title="Cadastrar contrato" backAddress={listAddress} backLabel="Voltar para contratos">
       {error && <LoadFailure error={error} onRetry={reload} />}
-      {!inspectors && !error && <StatusMessage title="Carregando formulário…" />}
+      {!inspectors && !error && <Loading label="Carregando formulário…" />}
       {inspectors && (
         <ContractForm
           saved={EMPTY_CONTRACT}
@@ -32,10 +34,12 @@ export function CreateContractScreen() {
           inspectors={inspectors}
           submitLabel="Cadastrar contrato"
           cancelAddress={listAddress}
+          confirm={confirm}
           onSubmit={createContract}
           onSaved={({ id }) => router.push(`${CONTRACTS_ADDRESS}/${id}?aviso=cadastrado`)}
         />
       )}
-    </ManagerFormPage>
+      {inspectors && pendingInput && <ContractConfirmation submission={pendingInput} inspectors={inspectors} onAnswer={answer} />}
+    </ManagerPage>
   )
 }

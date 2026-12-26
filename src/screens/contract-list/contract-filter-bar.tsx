@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { Filter } from '@/components/filter/filter'
 import { STATUS_LABELS } from '@/components/labels'
 import { SupplierCombobox } from '@/components/supplier-combobox/supplier-combobox'
@@ -44,6 +44,8 @@ export function ContractFilterBar({ filters, onChange, onType }: ContractFilterB
   const { role } = useCurrentUser()
   const supplierName = useSupplierName(filters.supplierId)
   const search = useSearchText(filters.query ?? '', (query) => onType({ query: query || undefined }))
+  const isStatusInMenu = !filters.status || filters.status === 'overdue'
+  const [isExpanded, setIsExpanded] = useState(Boolean(filters.supplierId || filters.inspectorId || !isStatusInMenu))
 
   function changeStatus(value: string) {
     const status = (value || undefined) as ContractStatus | undefined
@@ -52,11 +54,16 @@ export function ContractFilterBar({ filters, onChange, onType }: ContractFilterB
   }
 
   return (
-    <div className={styles.filters} role="search" aria-label="Filtrar contratos">
+    <div className={styles.search} role="search" aria-label="Filtrar contratos">
       <Filter kind="search" label="Número, objeto, fornecedor ou CNPJ" value={search.text} onChange={search.changeText} />
-      <SupplierCombobox selectedName={supplierName} onSelect={(supplierId) => onChange({ supplierId })} search={portal.searchSuppliers} />
-      <Filter kind="select" label="Situação" value={filters.status ?? ''} options={STATUS_OPTIONS} onChange={changeStatus} />
-      {role === 'manager' && <InspectorFilter inspectorId={filters.inspectorId} onChange={onChange} />}
+      <details open={isExpanded} onToggle={(event) => setIsExpanded(event.currentTarget.open)}>
+        <summary className={styles.summary}>Mais filtros</summary>
+        <div className={styles.filters}>
+          <SupplierCombobox selectedName={supplierName} onSelect={(supplierId) => onChange({ supplierId })} search={portal.searchSuppliers} />
+          <Filter kind="select" label="Situação" value={filters.status ?? ''} options={STATUS_OPTIONS} onChange={changeStatus} />
+          {role === 'manager' && <InspectorFilter inspectorId={filters.inspectorId} onChange={onChange} />}
+        </div>
+      </details>
     </div>
   )
 }

@@ -20,7 +20,8 @@ export const test = base.extend<{ consoleErrors: string[] }>({
 })
 
 export async function enterAs(page: Page, profile: 'gestor' | 'fiscal') {
-  await page.goto('/entrar')
+  await page.goto('/entrar?destino=%2Fcontratos')
+  await page.getByText(profile === 'gestor' ? 'Gestor' : 'Fiscal', { exact: true }).click()
   await page.getByLabel('E-mail').fill(`${profile}@serraclara.test`)
   await page.getByLabel('Senha').fill('any password')
   await page.getByRole('button', { name: 'Entrar' }).click()

@@ -1,8 +1,22 @@
+.search {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.summary {
+  width: fit-content;
+  padding-block: 10px;
+  color: var(--action);
+  font: var(--font-body-strong);
+  cursor: pointer;
+}
+
 .filters {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   gap: var(--space-12);
+  padding-block: var(--space-4) var(--space-8);
 }
 
 @media (max-width: 899px) {

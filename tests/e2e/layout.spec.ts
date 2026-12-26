@@ -13,6 +13,12 @@ for (const width of [360, 900, 1920]) {
     await expectNoSideScroll(page)
     await enterAs(page, 'gestor')
     await expectNoSideScroll(page)
+    for (const address of ['/painel', '/usuarios', '/contratos']) {
+      await page.goto(address)
+      await expect(page.getByRole('list').last()).toBeVisible()
+      await expect(page.getByText('Carregando')).toBeHidden()
+      await expectNoSideScroll(page)
+    }
     await openContract(page, /merenda das 23 escolas/)
     await expectNoSideScroll(page)
     for (const type of ['Prazo', 'Valor', 'Reajuste']) {

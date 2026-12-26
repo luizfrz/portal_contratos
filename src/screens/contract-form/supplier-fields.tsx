@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { Field } from '@/components/field/field'
-import { formatCnpj, isValidCnpj, normalizeCnpj } from '@/domain/cnpj'
+import { formatCnpj, isValidCnpj, keepCnpjDigits } from '@/domain/cnpj'
 import type { FieldErrors } from '@/domain/schemas'
 import type { ContractInput } from '@/domain/types'
 import { useAsyncData } from '@/hooks/use-async-data'
@@ -27,14 +27,15 @@ type SupplierFieldsProps = {
 export function SupplierFields({ data, isKnown, errors, onChange }: SupplierFieldsProps) {
   return (
     <>
-      <Field label="CNPJ do fornecedor" error={errors.supplierCnpj}>
+      <Field label="CNPJ do fornecedor" hint="Somente números." error={errors.supplierCnpj}>
         {(control) => (
           <input
             {...control}
+            inputMode="numeric"
             autoComplete="off"
             placeholder="00.000.000/0000-00"
             value={formatCnpj(data.supplierCnpj)}
-            onChange={(event) => onChange({ supplierCnpj: normalizeCnpj(event.target.value) })}
+            onChange={(event) => onChange({ supplierCnpj: keepCnpjDigits(event.target.value) })}
           />
         )}
       </Field>

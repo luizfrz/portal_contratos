@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { findDocumentProblem, MAX_PDF_BYTES } from '../../src/domain/documents.ts'
 import { findClosureErrors, findContractErrors, findOccurrenceErrors } from '../../src/domain/schemas.ts'
 
+const TODAY = '2026-12-26'
 const input = {
   number: '045/2027',
   subject: 'Aquisição de ventiladores para escolas',
@@ -15,23 +16,31 @@ const input = {
 }
 
 test('accepts a complete contract', () => {
-  assert.deepEqual(findContractErrors(input), {})
+  assert.deepEqual(findContractErrors(input, TODAY), {})
 })
 
 test('reports every empty field at once', () => {
   const empty = { number: '', subject: '', supplierCnpj: '', supplierName: '', valueInCents: 0, startDate: '', endDate: '', inspectorId: 0 }
-  assert.deepEqual(Object.keys(findContractErrors(empty)).toSorted(), Object.keys(empty).toSorted())
+  assert.deepEqual(Object.keys(findContractErrors(empty, TODAY)).toSorted(), Object.keys(empty).toSorted())
 })
 
 test('reports the end before the start together with other errors', () => {
-  const errors = findContractErrors({ ...input, number: '', endDate: '2027-01-04' })
+  const errors = findContractErrors({ ...input, number: '', endDate: '2027-01-04' }, TODAY)
   assert.deepEqual(Object.keys(errors).toSorted(), ['endDate', 'number'])
 })
 
+test('refuses dates before today unless they were already saved', () => {
+  const past = { ...input, startDate: '2026-12-25' }
+  assert.deepEqual(Object.keys(findContractErrors(past, TODAY)), ['startDate'])
+  assert.deepEqual(findContractErrors(past, TODAY, past), {})
+  assert.deepEqual(findContractErrors({ ...input, startDate: TODAY }, TODAY), {})
+  assert.ok(findContractErrors({ ...input, startDate: '0026-01-04' }, TODAY).startDate)
+})
+
 test('enforces text limits at their borders', () => {
-  assert.deepEqual(findContractErrors({ ...input, number: 'x'.repeat(40), subject: 'x'.repeat(2_000) }), {})
-  assert.ok(findContractErrors({ ...input, number: 'x'.repeat(41) }).number)
-  assert.ok(findContractErrors({ ...input, subject: 'x'.repeat(9) }).subject)
+  assert.deepEqual(findContractErrors({ ...input, number: 'x'.repeat(40), subject: 'x'.repeat(2_000) }, TODAY), {})
+  assert.ok(findContractErrors({ ...input, number: 'x'.repeat(41) }, TODAY).number)
+  assert.ok(findContractErrors({ ...input, subject: 'x'.repeat(9) }, TODAY).subject)
   assert.deepEqual(findClosureErrors({ reason: 'x'.repeat(5) }), {})
   assert.ok(findClosureErrors({ reason: 'x'.repeat(501) }).reason)
 })

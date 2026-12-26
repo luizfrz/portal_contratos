@@ -8,12 +8,13 @@ import { findDocumentProblem } from '@/domain/documents'
 import { findContractErrors, type FieldErrors } from '@/domain/schemas'
 import type { Contract, ContractInput, Inspector } from '@/domain/types'
 import { useSubmit } from '@/hooks/use-submit'
+import { useToday } from '@/hooks/use-today'
 import { mergeEdits } from './contract-draft'
 import styles from './contract-form.module.css'
 import { SupplierFields, useKnownSupplier } from './supplier-fields'
 import { TermAndValueFields } from './term-and-value-fields'
 
-type Submission = { data: ContractInput; document: File | null }
+export type Submission = { data: ContractInput; document: File | null }
 type ContractFormProps = {
   saved: ContractInput
   isAmended: boolean
@@ -21,6 +22,7 @@ type ContractFormProps = {
   inspectors: Inspector[]
   submitLabel: string
   cancelAddress: string
+  confirm?: (submission: Submission) => Promise<boolean>
   onSubmit: (submission: Submission) => Promise<Contract>
   onSaved: (contract: Contract) => void
   isReloading?: boolean
@@ -35,14 +37,16 @@ async function findDocumentError(document: File | null, isRequired: boolean): Pr
 export function ContractForm({ saved, isAmended, currentDocumentName, inspectors, onReload, ...options }: ContractFormProps) {
   const [edits, setEdits] = useState<Partial<ContractInput>>({})
   const [document, setDocument] = useState<File | null>(null)
+  const today = useToday()
   const draft = mergeEdits(saved, edits, isAmended)
   const knownSupplier = useKnownSupplier(draft.supplierCnpj)
   const data = knownSupplier ? { ...draft, supplierName: knownSupplier.name } : draft
   const { formRef, submit, isSubmitting, error, fieldErrors, clearError, clearFieldError } = useSubmit({
     validate: async (submission: Submission) => ({
-      ...findContractErrors(submission.data),
+      ...findContractErrors(submission.data, today, saved),
       ...(await findDocumentError(submission.document, !currentDocumentName)),
     }),
+    confirm: options.confirm,
     send: options.onSubmit,
     onSuccess: options.onSaved,
   })
@@ -87,7 +91,7 @@ export function ContractForm({ saved, isAmended, currentDocumentName, inspectors
         </Field>
       </div>
       <SupplierFields data={data} isKnown={knownSupplier !== null} errors={fieldErrors} onChange={change} />
-      <TermAndValueFields data={data} isLocked={isAmended} errors={fieldErrors} onChange={change} />
+      <TermAndValueFields data={data} isLocked={isAmended} firstDate={today} errors={fieldErrors} onChange={change} />
       <div className={styles.wide}>
         <Field label="Contrato em PDF" error={fieldErrors.document}>
           {(control) => <PdfInput control={control} file={document} currentName={currentDocumentName} onChange={changeDocument} />}

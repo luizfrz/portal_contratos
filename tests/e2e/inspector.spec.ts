@@ -6,9 +6,21 @@ test('does not see manager actions, not even by typing the address', async ({ pa
   await expect(page.getByRole('heading', { name: 'Contratos sob sua responsabilidade' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Cadastrar contrato' })).toBeHidden()
   await expect(page.getByLabel('Fiscal', { exact: true })).toBeHidden()
-  await page.goto('/contratos/novo')
-  await expect(page.getByText('Página não encontrada')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Usuários' })).toBeHidden()
+  for (const address of ['/usuarios', '/contratos/novo']) {
+    await page.goto(address)
+    await expect(page.getByText('Página não encontrada')).toBeVisible()
+  }
   await expect(page.getByLabel('Número do contrato')).toBeHidden()
+})
+
+test('cannot sign in under the wrong profile', async ({ page }) => {
+  await page.getByRole('button', { name: 'Sair' }).click()
+  await page.getByText('Gestor', { exact: true }).click()
+  await page.getByLabel('E-mail').fill('fiscal@serraclara.test')
+  await page.getByLabel('Senha').fill('any password')
+  await page.getByRole('button', { name: 'Entrar' }).click()
+  await expect(page.getByText('E-mail, senha ou perfil incorretos.')).toBeVisible()
 })
 
 test('registers an occurrence', async ({ page }) => {

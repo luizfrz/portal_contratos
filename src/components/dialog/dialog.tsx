@@ -9,6 +9,8 @@ export function Dialog({ title, onClose, children }: DialogProps) {
   useLayoutEffect(() => {
     const dialog = dialogRef.current
     dialog?.showModal()
+    // Focusing the first control scrolls a long dialog past its title.
+    dialog?.scrollTo(0, 0)
     return () => dialog?.close()
   }, [])
 

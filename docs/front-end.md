@@ -132,6 +132,7 @@ Iguais nos dois temas:
 | Vence em 31 a 60 dias (ipê) | `--due-60`, `--on-due-60` | `#FFC629` | `#2B2000` |
 | Vence em 61 a 90 dias (céu) | `--due-90`, `--on-due-90` | `#9CC0FF` | `#0A1A4D` |
 | Vencido sem encerrar | `--overdue`, `--on-overdue` | `#A3231A` | `#FFFFFF` |
+| Mensagem de sucesso | `--success`, `--on-success` | `#17663A` | `#FFFFFF` |
 
 Sobre o painel cobalto, o contorno de foco é sempre `#FFC629`.
 

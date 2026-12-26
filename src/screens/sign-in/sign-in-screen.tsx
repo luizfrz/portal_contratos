@@ -103,9 +103,6 @@ export function SignInScreen({ destination, hasSessionEnded }: SignInScreenProps
               {isSubmitting ? 'Entrando…' : 'Entrar'}
             </Button>
           </form>
-          <p className="mt-8 border-t border-divider pt-4 text-sm text-muted">
-            Demonstração com dados fictícios. Escolha o perfil e use a senha que você recebeu.
-          </p>
         </div>
       </div>
     </main>

@@ -16,7 +16,6 @@ export function SignatureItem({ signature, isCurrent }: { signature: DocumentSig
         <Icon name={isCurrent ? 'done' : 'warning'} />
         {isCurrent ? 'Vale para o PDF atual' : 'O PDF foi trocado depois desta assinatura'}
       </p>
-      <p className="text-sm wrap-anywhere text-muted">Código SHA-256 do PDF assinado: {signature.documentSha256}</p>
     </li>
   )
 }

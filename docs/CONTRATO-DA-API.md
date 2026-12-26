@@ -197,10 +197,11 @@ O gestor vê todos os contratos. O fiscal vê só os contratos em que é o respo
 
 ### `createUser(input)`
 
-- **Envia:** `name` (de 2 a 200 caracteres), `email` e `role`.
-- **Responde:** 201 com `User`. O e-mail é gravado sem espaços em volta e em minúsculas.
-- **Erros:** `validation` para nome curto, e-mail inválido ou já cadastrado, e `notFound` para o fiscal.
-- **A decidir:** como a pessoa cria a senha. A sugestão é um convite por e-mail com prazo. Nunca devolva senha na resposta.
+- **Envia:** `name` (de 2 a 200 caracteres), `email`, `role` e `password` (de 8 a 128 caracteres, sem retirar espaços).
+- **Responde:** 201 com `User`, sem a senha. O e-mail é gravado sem espaços em volta e em minúsculas.
+- **Erros:** `validation` para nome curto, e-mail inválido ou já cadastrado e senha fora do tamanho, e `notFound` para o fiscal.
+- **Senha:** o gestor digita ou gera no navegador e entrega à pessoa. Guarde só o hash e nunca registre a senha no log.
+- **A decidir:** se a pessoa precisa trocar a senha no primeiro acesso. Ainda não existe tela para isso.
 
 ## Como conferir
 

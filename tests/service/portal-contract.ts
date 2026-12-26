@@ -62,14 +62,17 @@ export function describePortalService(createPortal: () => PortalService) {
 
   test('users: a new inspector signs in and becomes available for contracts', async () => {
     const { portal } = await enterAs('gestor')
-    const input = { name: 'Lia Campos', email: ' Lia.Campos@serraclara.test ', role: 'inspector' } as const
+    const input = { name: 'Lia Campos', email: ' Lia.Campos@serraclara.test ', role: 'inspector', password: 'k7wp-3mxd-9rtq' } as const
     const user = await portal.createUser(input)
+    assert.ok(!('password' in user))
     assert.equal(user.email, 'lia.campos@serraclara.test')
     assert.ok((await portal.listInspectors()).some(({ id }) => id === user.id))
     assert.ok((await portal.listUsers()).some(({ id }) => id === user.id))
     await assert.rejects(portal.createUser(input), failsAs('validation', 'email'))
     await assert.rejects(portal.createUser({ ...input, name: '', email: 'lia' }), failsAs('validation', 'name'))
-    assert.deepEqual(await portal.signIn(user.email, PASSWORD, 'inspector'), user)
+    await assert.rejects(portal.createUser({ ...input, email: 'outra@serraclara.test', password: '1234567' }), failsAs('validation', 'password'))
+    await assert.rejects(portal.signIn(user.email, PASSWORD, 'inspector'), failsAs('validation'))
+    assert.deepEqual(await portal.signIn(user.email, input.password, 'inspector'), user)
     await assert.rejects(portal.listUsers(), failsAs('notFound'))
     await assert.rejects(portal.createUser({ ...input, email: 'outra@serraclara.test' }), failsAs('notFound'))
   })

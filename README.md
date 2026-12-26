@@ -4,7 +4,7 @@ Portal da Prefeitura de Serra Clara (fictícia) para acompanhar o prazo e o valo
 
 Esta etapa tem só a interface. Os dados são simulados e ficam no navegador.
 
-> **O login é uma simulação e não protege nada.** Qualquer senha é aceita, e quem abre as ferramentas do navegador vê e muda todos os dados. Não digite informação real.
+> **O login é uma simulação e não protege nada.** As contas de demonstração aceitam qualquer senha, e quem abre as ferramentas do navegador vê e muda todos os dados. Não digite informação real.
 
 ## Como rodar
 
@@ -36,7 +36,7 @@ Antes do primeiro `test:e2e`, instale o navegador com `npx playwright install ch
 ## O que é simulado
 
 - **Dados.** Os 34 contratos de exemplo são criados a partir da data de hoje, para sempre haver prazos perto do fim. O que você cadastra fica no `sessionStorage`: sobrevive ao recarregar e some ao fechar a aba.
-- **Usuários.** Quem o gestor cadastra em "Realizar cadastro" entra com o e-mail cadastrado, no perfil certo e com qualquer senha, enquanto a aba estiver aberta.
+- **Usuários.** Quem o gestor cadastra em "Realizar cadastro" entra com o e-mail cadastrado, no perfil certo e com a senha que o gestor digitou ou gerou, enquanto a aba estiver aberta.
 - **PDF.** O arquivo enviado fica só na memória e abre até a página ser recarregada. Os contratos de exemplo mostram o nome do arquivo, mas não há arquivo para abrir.
 - **Rede.** Cada resposta demora de 150 a 400 ms, para as telas de carregamento aparecerem.
 
@@ -86,7 +86,7 @@ O gráfico do painel é HTML e CSS, sem biblioteca.
 
 - A API, o banco de dados, a autenticação e o armazenamento dos arquivos. O que a API precisa oferecer está em [docs/CONTRATO-DA-API.md](docs/CONTRATO-DA-API.md), e o prompt para construí-la, em [docs/back-end.md](docs/back-end.md).
 - A permissão conferida no servidor. Hoje a interface e a simulação escondem o que o perfil não pode fazer, e isso não é segurança.
-- Senha de verdade e a forma de criar e recuperar a senha de cada usuário.
+- Senha de verdade, guardada com hash, e a forma de trocar e recuperar a senha de cada usuário.
 - CNPJ com letras no cadastro. O campo aceita só números, mas a regra em `src/domain/cnpj.ts` já valida o formato novo.
 
 O calendário dos campos de data segue o idioma do navegador. Em um navegador em inglês, a data aparece como `mm/dd/yyyy` nesses campos.

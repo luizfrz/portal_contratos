@@ -4,12 +4,11 @@ import { useState } from 'react'
 import { ROLE_LABELS } from '@/components/labels'
 import { Loading } from '@/components/loading/loading'
 import { LoadFailure } from '@/components/status-message/load-failure'
-import type { User } from '@/domain/types'
 import { useAsyncData } from '@/hooks/use-async-data'
 import { useListAddress } from '@/hooks/use-list-address'
 import { portal } from '@/services/portal'
 import { ManagerPage } from '../manager-page'
-import { UserForm } from './user-form'
+import { UserForm, type Registration } from './user-form'
 
 function UserList() {
   const { data: users, error, reload } = useAsyncData(portal.listUsers)
@@ -30,15 +29,22 @@ function UserList() {
 }
 
 export function UsersScreen() {
-  const [created, setCreated] = useState<User | null>(null)
-  const version = created?.id ?? 0
+  const [created, setCreated] = useState<Registration | null>(null)
+  const version = created?.user.id ?? 0
   return (
     <ManagerPage title="Realizar cadastro" backAddress={useListAddress()} backLabel="Voltar para contratos">
       <div role="status">
         {created && (
-          <p className="mt-6 bg-preview px-4 py-3.5 font-semibold">
-            Cadastro concluído: {created.name}, {ROLE_LABELS[created.role].toLowerCase()}.
-          </p>
+          <div className="mt-6 bg-preview px-4 py-3.5">
+            <p className="font-semibold">
+              Cadastro concluído: {created.user.name}, {ROLE_LABELS[created.user.role].toLowerCase()}.
+            </p>
+            <p className="mt-1">
+              Senha para entregar à pessoa:{' '}
+              <strong className="wrap-anywhere whitespace-pre-wrap select-all">{created.password}</strong>
+            </p>
+            <p className="mt-1 text-sm">Anote ou copie agora. Ela não será mostrada de novo.</p>
+          </div>
         )}
       </div>
       <div className="mt-6 grid gap-x-16 gap-y-8 desktop:grid-cols-2">

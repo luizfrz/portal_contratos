@@ -24,7 +24,11 @@ export function createUserService({ store, network }: MockContext): UserService 
       const email = input.email.trim().toLowerCase()
       rejectInvalidFields({ ...findEmailErrors(database.users, email), ...findUserErrors(input) })
       const user: User = { id: nextId(database.users), name: input.name.trim(), email, role: input.role }
-      store.write({ ...database, users: [...database.users, user] })
+      store.write({
+        ...database,
+        users: [...database.users, user],
+        passwords: { ...database.passwords, [user.id]: input.password },
+      })
       return user
     },
   }

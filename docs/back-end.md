@@ -25,7 +25,7 @@ Se dois arquivos discordarem, vale esta ordem: `docs/sobre.md`, este prompt, o c
 
 Estas escolhas mudam o trabalho. Antes de escrever código, mostre as tabelas do banco e me pergunte sobre as quatro, de uma vez, com a sua recomendação.
 
-1. **Senha do usuário novo.** A tela "Realizar cadastro" cadastra nome, e-mail e perfil, sem senha, e ainda não existe tela para criá-la. Recomendo um link de ativação de uso único, com prazo de 48 horas, que o gestor copia e entrega. Ele dispensa serviço de e-mail, mas exige uma tela nova e muda a resposta de `createUser`.
+1. **Troca da senha no primeiro acesso.** Em "Realizar cadastro", o gestor digita ou gera a senha e a entrega à pessoa, então `createUser` recebe `password`. O gestor fica conhecendo essa senha. Recomendo exigir a troca no primeiro acesso, o que pede uma tela nova e uma operação nova no contrato. Se não couber no prazo, registre como limitação no README.
 2. **Onde guardar o PDF.** Recomendo uma tabela própria no PostgreSQL: entra na mesma transação do contrato e no mesmo backup. O limite é o tamanho do banco. Se a hospedagem oferecer pouco espaço, use armazenamento de objetos.
 3. **Pastas.** O `docs/sobre.md` prevê `shared/`, `server/` e `web/`, mas a interface está na raiz. Recomendo criar só `server/`, importando as regras de `src/domain/`. Mover tudo a dois dias da entrega traz risco sem ganho para quem usa.
 4. **Hospedagem.** Preciso saber onde o portal, a API e o banco vão ficar para publicar já na etapa de login.
@@ -126,7 +126,7 @@ Confira o formato com Zod na rota, antes das regras. Um `id` que não é número
 
 - Rode `describePortalService` contra a API, com as mesmas verificações da simulação. A sessão fica no cookie, então o cliente de teste precisa guardá-lo e enviar `Origin`. Cada `createPortal()` espera dados recém-criados.
 - Popule o banco com `buildSeed(today)`, que já cobre as bordas de prazo. Os contratos de exemplo têm só o nome do arquivo, então gere um PDF pequeno para cada um.
-- O teste de usuário novo entra logo após o cadastro. Ajuste esse teste ao que decidirmos sobre a senha.
+- O teste de usuário novo entra com a senha do cadastro e confere que outra senha é recusada. Ajuste-o se decidirmos exigir a troca no primeiro acesso.
 - Os testes de tela mexem no `sessionStorage` em `tests/e2e/support.ts`. Adapte para o banco de teste.
 
 Acrescente o que a simulação não consegue provar:

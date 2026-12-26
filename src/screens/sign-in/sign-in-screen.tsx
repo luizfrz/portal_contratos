@@ -90,7 +90,8 @@ export function SignInScreen({ destination, hasSessionEnded }: SignInScreenProps
             </Button>
           </form>
           <p className="mt-6 text-sm text-muted">
-            Demonstração com dados fictícios. Escolha o perfil e use qualquer senha.
+            Demonstração com dados fictícios. Escolha o perfil e use qualquer senha. Quem foi cadastrado no portal usa a senha
+            que recebeu.
           </p>
         </div>
       </main>

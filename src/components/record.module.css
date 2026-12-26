@@ -1,0 +1,26 @@
+.record {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-block: 14px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.title {
+  font: var(--font-body-strong);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.text {
+  white-space: pre-line;
+}
+
+.support {
+  color: var(--text-muted);
+  font: var(--font-support);
+}

@@ -1,0 +1,32 @@
+.alert {
+  padding: 14px var(--gutter);
+}
+
+.alert strong {
+  font-weight: 600;
+}
+
+.due30 {
+  background: var(--due-30);
+  color: var(--on-due-30);
+}
+
+.due60 {
+  background: var(--due-60);
+  color: var(--on-due-60);
+}
+
+.due90 {
+  background: var(--due-90);
+  color: var(--on-due-90);
+}
+
+.overdue {
+  background: var(--overdue);
+  color: var(--on-overdue);
+}
+
+.closed {
+  background: var(--preview);
+  color: var(--text);
+}

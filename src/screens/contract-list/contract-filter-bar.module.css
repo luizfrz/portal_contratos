@@ -1,0 +1,13 @@
+.filters {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-12);
+}
+
+@media (max-width: 899px) {
+  .filters {
+    grid-auto-flow: row;
+    gap: var(--space-8);
+  }
+}

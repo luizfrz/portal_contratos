@@ -1,0 +1,108 @@
+import type { Contract, ContractInput, User } from '@/domain/types'
+import { dateInBrasilia } from '../../domain/dates.ts'
+import { findAmendmentErrors, findClosureErrors, findContractErrors, findOccurrenceErrors } from '../../domain/schemas.ts'
+import type { ContractWriter } from '../types.ts'
+import { nextId, requireContract, requireRole, type MockContext } from './context.ts'
+import { amendContract, buildContract, registerOccurrence, reviseContract, terminateContract, toContractFields, type Authorship, type ContractParties } from './contract-changes.ts'
+import { findDocumentErrors, findLockedFieldErrors, findNumberErrors, findParties, rejectClosedContract, rejectInvalidFields, rejectOutdatedVersion } from './contract-guards.ts'
+import type { MockDatabase } from './storage.ts'
+
+type ContractChange = { id: number; role: User['role']; version?: number }
+
+const describeDocument = (file: File) => ({ name: file.name, sizeInBytes: file.size })
+
+function saveContract(database: MockDatabase, contract: Contract, { supplier }: ContractParties): MockDatabase {
+  const others = database.contracts.filter(({ id }) => id !== contract.id)
+  const isKnownSupplier = database.suppliers.some(({ id }) => id === supplier.id)
+  return {
+    ...database,
+    contracts: [...others, contract],
+    suppliers: isKnownSupplier ? database.suppliers : [...database.suppliers, supplier],
+  }
+}
+
+function createContractChanger({ store, network, now }: MockContext) {
+  const signAs = (user: User): Authorship => ({ authorName: user.name, createdAt: now().toISOString() })
+
+  return async ({ id, role, version }: ContractChange, change: (contract: Contract, authorship: Authorship) => Contract) => {
+    await network.receive('write')
+    const database = store.read()
+    const user = requireRole(database, role)
+    const contract = requireContract(database, user, id)
+    rejectClosedContract(contract)
+    if (version !== undefined) rejectOutdatedVersion(contract, version)
+    const changed = change(contract, signAs(user))
+    store.write({ ...database, contracts: database.contracts.map((other) => (other.id === id ? changed : other)) })
+    return changed
+  }
+}
+
+function createRegistration({ store, network, now, documentUrls }: MockContext): ContractWriter['createContract'] {
+  return async (data, document) => {
+    await network.receive('write')
+    const documentErrors = await findDocumentErrors(document)
+    const database = store.read()
+    const user = requireRole(database, 'manager')
+    rejectInvalidFields({ ...findContractErrors(data), ...findNumberErrors(database.contracts, data.number), ...documentErrors })
+    const parties = findParties(database, data)
+    const authorship = { authorName: user.name, createdAt: now().toISOString() }
+    const registered = buildContract(nextId(database.contracts), toContractFields(data, parties), authorship)
+    const contract = { ...registered, document: describeDocument(document) }
+    store.write(saveContract(database, contract, parties))
+    documentUrls.set(contract.id, URL.createObjectURL(document))
+    return contract
+  }
+}
+
+function findRevisionErrors(database: MockDatabase, contract: Contract, data: ContractInput) {
+  return {
+    ...findContractErrors(data),
+    ...findNumberErrors(database.contracts, data.number, contract.id),
+    ...findLockedFieldErrors(contract, data),
+  }
+}
+
+function createRevision({ store, network, now, documentUrls }: MockContext): ContractWriter['updateContract'] {
+  return async (id, { version, data, document }) => {
+    await network.receive('write')
+    const documentErrors = await findDocumentErrors(document)
+    const database = store.read()
+    const user = requireRole(database, 'manager')
+    const contract = requireContract(database, user, id)
+    rejectClosedContract(contract)
+    rejectOutdatedVersion(contract, version)
+    rejectInvalidFields({ ...findRevisionErrors(database, contract, data), ...documentErrors })
+    const parties = findParties(database, data)
+    const revision = {
+      ...toContractFields(data, parties),
+      document: document ? describeDocument(document) : contract.document,
+    }
+    const revised = reviseContract(contract, revision, { authorName: user.name, createdAt: now().toISOString() })
+    store.write(saveContract(database, revised, parties))
+    if (document) documentUrls.set(id, URL.createObjectURL(document))
+    return revised
+  }
+}
+
+export function createContractWriter(context: MockContext): ContractWriter {
+  const changeContract = createContractChanger(context)
+  return {
+    createContract: createRegistration(context),
+    updateContract: createRevision(context),
+    addAmendment: (id, input) =>
+      changeContract({ id, role: 'manager', version: input.version }, (contract, authorship) => {
+        rejectInvalidFields(findAmendmentErrors(contract, input))
+        return amendContract(contract, input, authorship)
+      }),
+    addOccurrence: (id, input) =>
+      changeContract({ id, role: 'inspector' }, (contract, authorship) => {
+        rejectInvalidFields(findOccurrenceErrors(contract, input, dateInBrasilia(context.now())))
+        return registerOccurrence(contract, input, authorship)
+      }),
+    closeContract: (id, input) =>
+      changeContract({ id, role: 'manager', version: input.version }, (contract, authorship) => {
+        rejectInvalidFields(findClosureErrors(input))
+        return terminateContract(contract, input.reason, authorship)
+      }),
+  }
+}

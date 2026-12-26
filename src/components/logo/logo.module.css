@@ -1,0 +1,11 @@
+.logo {
+  flex: none;
+}
+
+.background {
+  fill: var(--panel);
+}
+
+.accent {
+  fill: var(--brand-accent);
+}

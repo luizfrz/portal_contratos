@@ -1,0 +1,62 @@
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  padding: var(--space-8) 18px;
+  border: 1.5px solid var(--action);
+  border-radius: var(--radius-control);
+  font: var(--font-body-strong);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--action);
+  color: var(--on-action);
+}
+
+.secondary {
+  background: transparent;
+  color: var(--action);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--preview);
+}
+
+.primary:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.text {
+  position: relative;
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--action);
+  font: var(--font-body-strong);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.text::after {
+  position: absolute;
+  inset: -10px 0;
+  content: '';
+}
+
+.text:hover {
+  text-decoration: underline;
+}
+
+.primary:disabled,
+.secondary:disabled,
+.text:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

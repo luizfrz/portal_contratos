@@ -1,0 +1,191 @@
+# Contrato da API
+
+O que a API precisa oferecer para substituir a simulação. Cada função de `PortalService` ([src/services/types.ts](../src/services/types.ts)) tem uma seção aqui. A troca acontece em [src/services/portal.ts](../src/services/portal.ts), sem mudar as telas.
+
+Os endereços e códigos HTTP são uma proposta desta etapa. Os dados, as regras e os tipos de erro já são usados pelas telas.
+
+## Resumo
+
+| Função | Endereço | Quem pode |
+| --- | --- | --- |
+| `signIn` | `POST /api/session` | Qualquer pessoa |
+| `getCurrentUser` | `GET /api/session` | Qualquer pessoa |
+| `signOut` | `DELETE /api/session` | Qualquer pessoa |
+| `getDashboard` | `GET /api/dashboard` | Gestor e fiscal |
+| `listContracts` | `GET /api/contracts` | Gestor e fiscal |
+| `getContract` | `GET /api/contracts/{id}` | Gestor e fiscal |
+| `getDocumentUrl` | `GET /api/contracts/{id}/document` | Gestor e fiscal |
+| `createContract` | `POST /api/contracts` | Gestor |
+| `updateContract` | `PUT /api/contracts/{id}` | Gestor |
+| `addAmendment` | `POST /api/contracts/{id}/amendments` | Gestor |
+| `addOccurrence` | `POST /api/contracts/{id}/occurrences` | Fiscal do contrato |
+| `closeContract` | `POST /api/contracts/{id}/closure` | Gestor |
+| `searchSuppliers` | `GET /api/suppliers` | Gestor e fiscal |
+| `getSupplier` | `GET /api/suppliers/{id}` | Gestor e fiscal |
+| `listInspectors` | `GET /api/inspectors` | Gestor e fiscal |
+
+O gestor vê todos os contratos. O fiscal vê só os contratos em que é o responsável, inclusive nos totais do painel e da lista.
+
+## Regras gerais
+
+**Sessão.** Cookie `HttpOnly`, `Secure` e `SameSite=Lax`, no mesmo endereço do portal. O navegador nunca guarda token. As chamadas que gravam precisam conferir a origem do pedido.
+
+**Permissão.** Sempre conferida no servidor. Esconder o botão na tela não protege nada.
+
+**Formatos**
+
+| Dado | Formato |
+| --- | --- |
+| Dinheiro | Inteiro em centavos, até `9999999999999` |
+| Data (`startDate`, `endDate`, `occurredOn`, `today`) | `AAAA-MM-DD`, no fuso de Brasília |
+| Momento (`createdAt`, `closedAt`) | ISO 8601 em UTC, como `2026-12-26T13:00:00.000Z` |
+| Percentual | Número com até 4 casas, em que `4.56` é 4,56% |
+| CNPJ | 14 caracteres, sem pontuação. Aceita o formato novo, com letras |
+
+**Versão.** Todo contrato tem `version`, que começa em 1. Quem altera, adita ou encerra envia a versão que leu. Se ela não for a atual, a resposta é `conflict` e nada é gravado. Cada uma dessas gravações soma 1. A ocorrência não envia nem muda a versão, para o fiscal não atrapalhar quem está com o contrato aberto.
+
+**Gravação.** O contrato, o aditivo e o histórico são gravados juntos ou não são gravados. As gravações respondem com o contrato inteiro e atualizado.
+
+**Ordem das conferências.** Sessão, perfil, existência do contrato, contrato encerrado, versão e, por último, os campos.
+
+## Erros
+
+```json
+{ "kind": "validation", "message": "Confira os campos destacados.", "fields": { "endDate": "O término precisa ser depois do início." } }
+```
+
+| `kind` | HTTP | Quando | O que a tela faz |
+| --- | --- | --- | --- |
+| `validation` | 422 | Dado inválido, senha errada ou contrato já encerrado | Mostra `message` e marca cada campo de `fields` |
+| `session` | 401 | Não há sessão ou ela terminou | Leva para a entrada e explica |
+| `notFound` | 404 | Não existe ou o perfil não pode ver nem fazer | Mostra que não encontrou |
+| `conflict` | 409 | A versão enviada não é a atual | Mantém o que foi digitado e oferece recarregar |
+| `connection` | sem resposta ou 5xx | Falha de rede ou do servidor | Oferece tentar de novo |
+
+`message` e `fields` são mostrados à pessoa. Escreva em português e sem detalhe técnico. A falta de permissão responde `notFound`, para não revelar que o contrato existe.
+
+`session` e `connection` podem acontecer nas chamadas que exigem sessão e não se repetem nas seções abaixo.
+
+## Sessão
+
+### `signIn(email, password)`
+
+- **Envia:** `{ "email": "...", "password": "..." }`
+- **Responde:** 200 com `User` e o cookie da sessão.
+- **Erros:** `validation`, com a mesma mensagem para e-mail desconhecido e senha errada. Não use `session` aqui, que significa sessão terminada. Limite as tentativas seguidas.
+
+### `getCurrentUser()`
+
+- **Responde:** 200 com `User`, ou 200 com `null` se ninguém entrou.
+
+### `signOut()`
+
+- **Responde:** 204 e apaga a sessão. Sem sessão, também responde 204.
+
+## Consulta de contratos
+
+### `getDashboard(filters)`
+
+- **Envia no endereço:** `query`, `supplierId` e `inspectorId`, todos opcionais.
+- **Responde:** 200 com `Dashboard`.
+- **Regras:** `activeCount` e `activeTotalInCents` contam os contratos ativos. `overdueCount` conta os vencidos sem encerrar. `expirations` agrupa por data de término os contratos abertos que vencem de hoje até 90 dias, em ordem de data. `today` é a data do servidor em Brasília.
+
+### `listContracts(filters)`
+
+- **Envia no endereço:** os filtros do painel e mais `status` (`active`, `overdue` ou `closed`), `expiryRange` (`30`, `60` ou `90`) e `page`, a partir de 1.
+- **Responde:** 200 com `ContractPage`, com 20 contratos por página.
+- **Regras**
+  - As faixas são de 0 a 30, de 31 a 60 e de 61 a 90 dias, com as bordas incluídas.
+  - Os abertos vêm antes dos encerrados. Dentro de cada grupo, vem antes o que termina primeiro.
+  - `totalCount` e `totalInCents` somam todas as páginas.
+  - Uma página além da última responde com a última, e `page` diz qual foi.
+  - `query` procura cada palavra no número, no objeto, na razão social e no CNPJ, sem diferenciar acento nem maiúscula. Todas as palavras precisam aparecer.
+
+### `getContract(id)`
+
+- **Responde:** 200 com `Contract`. Aditivos, ocorrências e histórico vêm do mais novo para o mais antigo.
+- **Erros:** `notFound`.
+
+### `getDocumentUrl(id)`
+
+- **Responde:** 200 com o PDF, `Content-Type: application/pdf`, `Content-Disposition: inline` e `X-Content-Type-Options: nosniff`.
+- **Erros:** `notFound`.
+- **No portal:** a função devolve este endereço para o link abrir. Ela devolve `null` quando não há arquivo.
+
+## Gravação de contratos
+
+### `createContract(data, document)`
+
+- **Envia:** `multipart/form-data` com `data` (JSON de `ContractInput`) e `document` (o PDF).
+- **Responde:** 201 com `Contract`.
+- **Erros:** `validation`, nos campos abaixo.
+
+| Campo | Regra |
+| --- | --- |
+| `number` | De 1 a 40 caracteres. Não se repete, sem diferenciar maiúscula |
+| `subject` | De 10 a 2.000 caracteres |
+| `supplierCnpj` | CNPJ válido |
+| `supplierName` | De 2 a 200 caracteres. Se o CNPJ já existe, vale o nome já cadastrado. Se não, o fornecedor é criado |
+| `valueInCents` | Maior que zero |
+| `startDate`, `endDate` | Datas reais, com o término depois do início |
+| `inspectorId` | Um fiscal que existe |
+| `document` | Obrigatório, até 15 MB. O conteúdo começa com `%PDF-`; não confie no nome nem no tipo informado |
+
+### `updateContract(id, update)`
+
+- **Envia:** `multipart/form-data` com `version`, `data` (JSON de `ContractInput`) e `document`, só se o arquivo for trocado.
+- **Responde:** 200 com `Contract`.
+- **Erros:** `validation`, `notFound` e `conflict`.
+- **Regras:** as mesmas do cadastro. Depois do primeiro aditivo, `valueInCents`, `startDate` e `endDate` não mudam mais por aqui. Antes dele, mudar o valor ou o término também muda `initialValueInCents` ou `initialEndDate`.
+
+### `addAmendment(id, input)`
+
+- **Envia:** `version`, `justification` (de 10 a 2.000 caracteres) e um destes tipos:
+
+```json
+{ "type": "term", "newEndDate": "2027-07-04", "version": 3, "justification": "..." }
+{ "type": "value", "differenceInCents": -5000000, "version": 3, "justification": "..." }
+{ "type": "adjustment", "percentage": 4.56, "version": 3, "justification": "..." }
+```
+
+- **Responde:** 201 com `Contract`.
+- **Erros:** `validation`, `notFound` e `conflict`.
+- **Regras**
+  - `term`: a data é diferente do término atual e posterior ao início.
+  - `value`: diferente de zero. Negativo é supressão, e o contrato precisa continuar acima de zero.
+  - `adjustment`: diferente de zero, maior que -100 e até 1.000. Calcula sobre o valor atual e arredonda para o centavo mais próximo, com meio centavo para cima. Use inteiros, não ponto flutuante: [src/domain/money.ts](../src/domain/money.ts).
+  - Acréscimos acima de 25% do valor inicial geram um aviso na tela, mas não impedem a gravação.
+
+### `addOccurrence(id, input)`
+
+- **Envia:** `severity` (`info`, `warning` ou `critical`), `occurredOn` e `description` (de 10 a 4.000 caracteres).
+- **Responde:** 201 com `Contract`.
+- **Erros:** `validation` e `notFound`.
+- **Regras:** a data vai do início do contrato até hoje, em Brasília.
+
+### `closeContract(id, input)`
+
+- **Envia:** `version` e `reason` (de 5 a 500 caracteres).
+- **Responde:** 200 com `Contract`, com `closedAt` e `closureReason` preenchidos.
+- **Erros:** `validation`, `notFound` e `conflict`.
+- **Regras:** o encerramento não tem volta. Depois dele, nenhuma gravação é aceita no contrato.
+
+## Fornecedores e fiscais
+
+### `searchSuppliers(query)`
+
+- **Envia no endereço:** `query`, que pode ser vazio.
+- **Responde:** 200 com até 20 `Supplier`, em ordem alfabética. Procura no nome e no CNPJ, com a mesma regra da lista de contratos.
+
+### `getSupplier(id)`
+
+- **Responde:** 200 com `Supplier`. A lista usa para mostrar o nome quando o filtro vem do endereço.
+- **Erros:** `notFound`.
+
+### `listInspectors()`
+
+- **Responde:** 200 com todos os `Inspector`, em ordem alfabética.
+
+## Como conferir
+
+O conjunto de testes em [tests/service/portal-contract.ts](../tests/service/portal-contract.ts) é escrito contra `PortalService`. Ele roda hoje com a simulação e deve passar também com a implementação HTTP.

@@ -1,0 +1,34 @@
+.background {
+  fill: var(--panel);
+}
+
+.ring,
+.disc {
+  fill: var(--tone);
+  stroke: var(--tone);
+  stroke-width: 0.8;
+}
+
+.disc {
+  --tone: var(--panel);
+}
+
+.white .ring {
+  --tone: var(--on-panel);
+}
+
+.yellow .ring {
+  --tone: var(--brand-accent);
+}
+
+.blue .background {
+  fill: var(--on-panel);
+}
+
+.blue .ring {
+  --tone: var(--panel);
+}
+
+.blue .disc {
+  --tone: var(--due-90);
+}

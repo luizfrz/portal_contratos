@@ -1,0 +1,72 @@
+.combobox {
+  position: relative;
+  min-width: 0;
+}
+
+.input {
+  width: 100%;
+  height: 46px;
+  padding: 10px 36px 10px var(--space-12);
+  border: 1.5px solid var(--field-border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  text-overflow: ellipsis;
+}
+
+.input::placeholder {
+  color: var(--text);
+  opacity: 1;
+}
+
+.input:focus-visible {
+  outline-offset: -1.5px;
+}
+
+.combobox::after {
+  position: absolute;
+  top: 16px;
+  right: 15px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--text);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+  content: '';
+}
+
+.list,
+.empty {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + var(--space-4));
+  right: 0;
+  left: 0;
+  max-height: 308px;
+  overflow-y: auto;
+  border: 1.5px solid var(--field-border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.empty {
+  padding: 10px var(--space-12);
+  color: var(--text-muted);
+}
+
+.option {
+  min-height: var(--touch-target);
+  padding: 10px var(--space-12);
+  cursor: pointer;
+}
+
+.option[aria-selected='true'],
+.option:hover {
+  background: var(--preview);
+}
+
+.option[aria-selected='true'] {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}

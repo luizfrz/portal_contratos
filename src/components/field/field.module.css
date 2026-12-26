@@ -1,0 +1,60 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.label {
+  align-self: flex-start;
+  font: var(--font-body-strong);
+}
+
+.hint {
+  color: var(--text-muted);
+  font: var(--font-support);
+}
+
+.error {
+  color: var(--error);
+  font: var(--font-support-strong);
+}
+
+.field :is(input:where(:not([type='file'])), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 var(--space-12);
+  border: 1.5px solid var(--field-border);
+  border-radius: var(--radius-control);
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+.field select {
+  padding-inline: var(--space-8);
+}
+
+.field textarea {
+  min-height: 72px;
+  padding-block: 10px;
+  resize: vertical;
+}
+
+.field :is(input, select, textarea):focus-visible {
+  outline-offset: -1.5px;
+}
+
+.field :is(input, select, textarea)[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.field :is(input, select, textarea):disabled {
+  background-color: var(--disabled);
+  opacity: 1;
+}
+
+.field ::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}

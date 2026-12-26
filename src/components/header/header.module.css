@@ -1,0 +1,37 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+  padding: 10px var(--gutter);
+}
+
+.identity {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.name {
+  font: var(--font-body-strong);
+}
+
+.support {
+  color: var(--text-muted);
+  font: var(--font-support);
+}
+
+.person {
+  text-align: end;
+}
+
+@media (max-width: 599px) {
+  .header {
+    gap: var(--space-12);
+  }
+
+  .person {
+    display: none;
+  }
+}

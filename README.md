@@ -1,1 +1,74 @@
+<<<<<<< HEAD
 # portal_contratos
+=======
+# Portal de contratos
+
+Portal da Prefeitura de Serra Clara (fictícia) para acompanhar o prazo e o valor dos contratos públicos. O gestor cadastra, altera, registra aditivos e encerra. O fiscal acompanha os contratos sob sua responsabilidade e registra ocorrências.
+
+Esta etapa tem só a interface. Os dados são simulados e ficam no navegador.
+
+> **O login é uma simulação e não protege nada.** Qualquer senha é aceita, e quem abre as ferramentas do navegador vê e muda todos os dados. Não digite informação real.
+
+## Como rodar
+
+Precisa do Node.js 22.18 ou mais novo.
+
+```bash
+npm install
+npm run dev
+```
+
+Abra <http://localhost:3000> e entre com um destes perfis, com qualquer senha:
+
+| Perfil | E-mail |
+| --- | --- |
+| Gestor de contratos | `gestor@serraclara.test` |
+| Fiscal de contratos | `fiscal@serraclara.test` |
+
+## Verificações
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run lint` | Confere o estilo e os limites de tamanho e complexidade |
+| `npm run typecheck` | Confere os tipos |
+| `npm test` | Testa as regras de cálculo e o serviço simulado |
+| `npm run test:e2e` | Gera a versão final e testa as telas no Chromium |
+
+Antes do primeiro `test:e2e`, instale o navegador com `npx playwright install chromium`.
+
+## O que é simulado
+
+- **Dados.** Os 34 contratos de exemplo são criados a partir da data de hoje, para sempre haver prazos perto do fim. O que você cadastra fica no `sessionStorage`: sobrevive ao recarregar e some ao fechar a aba.
+- **PDF.** O arquivo enviado fica só na memória e abre até a página ser recarregada. Os contratos de exemplo mostram o nome do arquivo, mas não há arquivo para abrir.
+- **Rede.** Cada resposta demora de 150 a 400 ms, para as telas de carregamento aparecerem.
+
+Para ver as telas de falha, use o console do navegador com `npm run dev`:
+
+```js
+window.simulate('slow')           // respostas de 4 segundos
+window.simulate('offline')        // sem conexão
+window.simulate('conflict')       // outra pessoa alterou o contrato
+window.simulate('sessionExpired') // sessão terminada, até entrar de novo
+window.simulate(null)             // volta ao normal
+```
+
+## Onde fica cada coisa
+
+| Pasta | Responsabilidade |
+| --- | --- |
+| `src/domain` | Regras de cálculo e validação, em funções puras |
+| `src/services` | Busca e gravação. `portal.ts` é o único arquivo que escolhe a implementação |
+| `src/hooks` | Estado: carregamento, envio, endereço, sessão |
+| `src/components` | Peças da interface, que recebem dados por propriedade |
+| `src/screens` | Telas, que juntam serviço, estado e peças |
+| `src/app` | Endereços do Next.js |
+| `tests` | Regras (`domain`), serviço (`service`) e telas (`e2e`) |
+
+## O que falta
+
+- A API, o banco de dados, a autenticação e o armazenamento dos arquivos. O que a API precisa oferecer está em [docs/CONTRATO-DA-API.md](docs/CONTRATO-DA-API.md).
+- A permissão conferida no servidor. Hoje a interface e a simulação escondem o que o perfil não pode fazer, e isso não é segurança.
+- Cadastro de usuários e recuperação de senha.
+
+O calendário dos campos de data segue o idioma do navegador. Em um navegador em inglês, a data aparece como `mm/dd/yyyy` nesses campos.
+>>>>>>> 87b4a8f (Inital commit project portal)

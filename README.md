@@ -1,16 +1,62 @@
-# Portal de contratos
+<p align="center">
+  <img alt="" src="public/logo.png" width="120" />
+</p>
+
+<h1 align="center">Portal de contratos</h1>
+
+<p align="center">
+  Os contratos de uma prefeitura, do cadastro ao encerramento.
+</p>
+
+<p align="center">
+  <a href="https://portal-contratos-prefeitura.vercel.app"><strong>Abrir o portal</strong></a> ·
+  <a href="https://github.com/luizfrz/portal_contratos_api">Repositório da API</a>
+</p>
+
+<p align="center">
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white" />
+  <img alt="React" src="https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" />
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind%20CSS-v4-06B6D4?logo=tailwindcss&logoColor=white" />
+  <img alt="Zod" src="https://img.shields.io/badge/Zod-4-3E67B1?logo=zod&logoColor=white" />
+  <img alt="Archivo" src="https://img.shields.io/badge/Archivo-Fonte-4285F4?logo=googlefonts&logoColor=white" />
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-22-5FA04E?logo=nodedotjs&logoColor=white" />
+  <img alt="ESLint" src="https://img.shields.io/badge/ESLint-10-4B32C3?logo=eslint&logoColor=white" />
+  <img alt="Playwright" src="https://img.shields.io/badge/Playwright-1.66-2EAD33" />
+  <img alt="Vercel" src="https://img.shields.io/badge/Vercel-Hospedagem-000000?logo=vercel&logoColor=white" />
+</p>
 
 Portal da Prefeitura de Serra Clara (fictícia) para acompanhar o prazo e o valor dos contratos públicos. O gestor cadastra contratos, empresas e usuários, altera, registra aditivos e encerra. O fiscal acompanha os contratos sob sua responsabilidade e registra ocorrências.
 
-O portal publicado fica em <https://portal-contratos-prefeitura.vercel.app>.
+Os contratos e as pessoas de exemplo são fictícios.
 
-Os dados vêm da API, que fica em outro repositório, `portal-virgente-api`. Os contratos e as pessoas de exemplo são fictícios.
+## O que o portal faz
+
+- **Controle de acesso:** o gestor administra tudo, e o fiscal só vê os contratos dele.
+- **Cadastro de contratos:** com o PDF anexado e o erro ao lado de cada campo.
+- **Aditivos e reajustes:** mostra o resultado antes de gravar e guarda o histórico.
+- **Alertas de vencimento:** separa o que vence em até 30, 60 e 90 dias.
+- **Painel e busca:** contratos ativos, valor total e filtros por fornecedor, situação e fiscal.
+
+## Como funciona
+
+```mermaid
+flowchart LR
+  gestor([Gestor]) --> portal
+  fiscal([Fiscal]) --> portal
+  subgraph vercel [Vercel]
+    portal["Portal<br/>Next.js e React"] -->|"/api"| api["API<br/>Fastify"]
+  end
+  api --> banco[("PostgreSQL<br/>Neon")]
+```
+
+O navegador só conversa com o portal, que repassa à API tudo o que começa com `/api`. A API confere a sessão e o perfil em cada pedido, e só ela acessa o banco. Ela fica em outro repositório, [`portal_contratos_api`](https://github.com/luizfrz/portal_contratos_api).
 
 ## Como rodar
 
 Precisa do Node.js 22.18 ou mais novo.
 
-1. Ligue a API, seguindo o README de `portal-virgente-api`.
+1. Ligue a API, seguindo o [README dela](https://github.com/luizfrz/portal_contratos_api#como-instalar).
 2. Nesta pasta, rode:
 
 ```bash
@@ -30,7 +76,7 @@ Abra <http://localhost:3000>, escolha o perfil em "Entrar como" e use a senha de
 
 ## Publicar na Vercel
 
-Publique a API primeiro, seguindo "Publicar na Vercel" no README de `portal-virgente-api`. Depois importe este repositório e cadastre as variáveis:
+Publique a API primeiro, seguindo ["Publicar na Vercel"](https://github.com/luizfrz/portal_contratos_api#publicar-na-vercel) no README dela. Depois importe este repositório e cadastre as variáveis:
 
 | Variável | Valor |
 | --- | --- |
@@ -117,7 +163,5 @@ O gráfico do painel é HTML e CSS, sem biblioteca.
 
 - Recuperar a senha esquecida por e-mail. Hoje, um gestor cria uma provisória.
 - Importar o PDF do contrato e extrair os dados.
-
-A lista completa está na [documentação em PDF](docs/documentacao.pdf).
 
 O calendário dos campos de data segue o idioma do navegador. Em um navegador em inglês, a data aparece como `mm/dd/yyyy` nesses campos.
